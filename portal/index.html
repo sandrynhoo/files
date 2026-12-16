@@ -3,19 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Redação Digital</title>
+  <title>Hat Trick</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Aplica o tema antes de desenhar a página (evita "piscar" claro → escuro)
+    (function () {
+      var t = localStorage.getItem('portal_tema');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+      document.documentElement.dataset.tema = t;
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="faixa-br" aria-hidden="true"></div>
+
   <!-- Barra superior -->
   <div class="topbar">
     <div class="container topbar-inner">
       <span id="hoje"></span>
       <div class="topbar-links">
         <span id="redes"></span>
-        <a href="admin.html" class="btn-admin">Painel</a>
+        <a href="admin.html" class="link-painel">Painel do redator</a>
       </div>
     </div>
   </div>
@@ -23,18 +35,26 @@
   <!-- Cabeçalho -->
   <header class="header">
     <div class="container header-inner">
-      <button class="menu-toggle" aria-label="Abrir menu" id="menuToggle">☰</button>
-      <a href="#/" class="logo">
-        <span class="logo-mark">R</span>
-        <span>
-          <strong id="siteNome">Redação Digital</strong>
+      <button class="icone-btn menu-toggle" aria-label="Abrir menu" id="menuToggle">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <a href="#/" class="logo" aria-label="Página inicial">
+        <span class="logo-bolas" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="logo-texto">
+          <strong id="siteNome">Hat Trick</strong>
           <small id="siteSlogan"></small>
         </span>
       </a>
-      <form class="busca" id="formBusca">
-        <input type="search" id="campoBusca" placeholder="Buscar notícias..." aria-label="Buscar">
-        <button type="submit" aria-label="Buscar">🔍</button>
-      </form>
+      <div class="header-acoes">
+        <form class="busca" id="formBusca" role="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" id="campoBusca" placeholder="Buscar notícias" aria-label="Buscar notícias">
+        </form>
+        <button class="icone-btn" id="btnTema" aria-label="Alternar modo escuro" title="Alternar modo claro/escuro">
+          <svg class="ico-lua" viewBox="0 0 24 24" width="20" height="20"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <svg class="ico-sol" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
     </div>
     <nav class="nav" id="nav">
       <div class="container"><ul id="menu"></ul></div>
@@ -54,7 +74,7 @@
   <footer class="footer">
     <div class="container footer-grid">
       <div>
-        <div class="logo logo-footer"><span class="logo-mark">R</span><strong id="footerNome"></strong></div>
+        <div class="logo logo-footer"><span class="logo-bolas" aria-hidden="true"><i></i><i></i><i></i></span><span class="logo-texto"><strong id="footerNome"></strong></span></div>
         <p id="footerSlogan"></p>
       </div>
       <div>

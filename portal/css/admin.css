@@ -30,7 +30,7 @@ input, select, textarea { font: inherit; }
 /* Menu lateral */
 .adm-menu { position: fixed; inset: 0 auto 0 0; width: 210px; background: var(--menu); color: #f0f0f1; z-index: 20; }
 .adm-marca { display: flex; align-items: center; gap: 10px; padding: 16px; font-weight: 700; font-size: 15px; border-bottom: 1px solid #333; }
-.logo-mark { width: 32px; height: 32px; border-radius: 7px; background: #e30613; display: grid; place-items: center; font-family: 'Merriweather', serif; font-weight: 700; }
+.logo-mark { width: 32px; height: 32px; border-radius: 7px; background: #0d7a45; display: grid; place-items: center; font-family: 'Merriweather', serif; font-weight: 700; }
 .adm-menu nav a { display: block; padding: 11px 16px; color: #f0f0f1; border-left: 4px solid transparent; }
 .adm-menu nav a:hover { background: var(--menu-hover); color: #72aee6; }
 .adm-menu nav a.ativo { background: var(--ativo); border-left-color: #72aee6; color: #fff; }
@@ -115,7 +115,7 @@ label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; cu
 .area-texto > * + * { margin-top: 1em; }
 .area-texto h2 { font-size: 24px; } .area-texto h3 { font-size: 20px; }
 .area-texto ul { list-style: disc; padding-left: 1.4em; } .area-texto ol { padding-left: 1.4em; }
-.area-texto blockquote { border-left: 4px solid #e30613; padding-left: 16px; font-style: italic; }
+.area-texto blockquote { border-left: 4px solid #e2b714; padding-left: 16px; font-style: italic; }
 .area-texto img { max-width: 100%; }
 .area-texto iframe { width: 100%; aspect-ratio: 16/9; border: 0; }
 .area-html { width: 100%; min-height: 420px; padding: 16px; border: 0; font-family: ui-monospace, monospace; font-size: 13px; resize: vertical; }

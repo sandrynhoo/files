@@ -5,17 +5,17 @@
    Todas as funções de dados são assíncronas (retornam Promise).
    ========================================================== */
 const Store = (() => {
+  // Cores das editorias: tons sóbrios que combinam com a base branca
   const CATEGORIAS = [
-    { slug: 'cidade', nome: 'Cidade', cor: '#0a66c2' },
-    { slug: 'politica', nome: 'Política', cor: '#b3261e' },
-    { slug: 'esportes', nome: 'Esportes', cor: '#1b8a3a' },
-    { slug: 'policia', nome: 'Polícia', cor: '#3c3c3c' },
-    { slug: 'economia', nome: 'Economia', cor: '#c77700' },
-    { slug: 'cultura', nome: 'Cultura', cor: '#7b3fa0' },
-    { slug: 'saude', nome: 'Saúde', cor: '#0f8b8d' },
-  ];
-  const configPadrao = {
-    nome: 'Redação Digital', slogan: 'Informação com credibilidade',
+    { slug: 'cidade', nome: 'Cidade', cor: '#1c3d72' },
+    { slug: 'politica', nome: 'Política', cor: '#8a2f2f' },
+    { slug: 'esportes', nome: 'Esportes', cor: '#0d7a45' },
+    { slug: 'policia', nome: 'Polícia', cor: '#4a4f55' },
+    { slug: 'economia', nome: 'Economia', cor: '#9a6a00' },
+    { slug: 'cultura', nome: 'Cultura', cor: '#6a4a8c' },
+    { slug: 'saude', nome: 'Saúde', cor: '#14707a' },
+  ];  const configPadrao = {
+    nome: 'Hat Trick', slogan: 'Notícias com precisão',
     instagram: '', facebook: '', youtube: '', whatsapp: '',
   };
   // Colunas usadas em listagens (sem o texto completo, para carregar rápido)
@@ -31,14 +31,12 @@ const Store = (() => {
 
   // Imagem de capa padrão gerada em SVG (não depende de internet)
   function capaPadrao(titulo, cor = '#0a66c2') {
-    const t = String(titulo || '').slice(0, 40).replace(/[<&>"']/g, '');
     const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='675'>
       <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
       <stop offset='0' stop-color='${cor}'/><stop offset='1' stop-color='#111'/></linearGradient></defs>
       <rect width='100%' height='100%' fill='url(#g)'/>
       <circle cx='1000' cy='120' r='260' fill='#fff' opacity='.06'/>
-      <circle cx='150' cy='600' r='200' fill='#fff' opacity='.05'/>
-      <text x='60' y='100' font-family='Georgia,serif' font-size='44' fill='#fff' opacity='.85'>${t}</text></svg>`;
+      <circle cx='150' cy='600' r='200' fill='#fff' opacity='.05'/></svg>`;
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 
@@ -67,6 +65,22 @@ const Store = (() => {
         'Ação conjunta das polícias durou mais de 10 horas', 'Redação', 30, false],
       ['cidade', 'Novo horário dos ônibus começa a valer na segunda-feira',
         'Mudança atende pedido de moradores dos bairros mais afastados', 'Maria Souza', 40, false],
+      ['esportes', 'Seleção sub-20 convoca três jogadores da região para amistosos',
+        'Atletas se apresentam na próxima semana e disputam vaga no torneio continental', 'Carlos Melo', 3, true],
+      ['esportes', 'Estádio municipal recebe novo gramado e iluminação em LED',
+        'Reforma permite jogos noturnos transmitidos pela televisão', 'Carlos Melo', 15, false],
+      ['esportes', 'Escolinha de futebol abre 200 vagas gratuitas para crianças',
+        'Inscrições vão até o dia 20 e podem ser feitas pela internet', 'Ana Paula', 34, false],
+      ['politica', 'Vereadores discutem projeto que amplia ciclovias no centro',
+        'Proposta prevê 12 km de novas faixas exclusivas até 2028', 'João Lima', 18, false],
+      ['economia', 'Feira de empreendedorismo reúne 150 expositores no sábado',
+        'Evento terá palestras gratuitas e rodada de negócios', 'Redação', 28, false],
+      ['cultura', 'Biblioteca pública ganha espaço de leitura para crianças',
+        'Acervo infantil foi ampliado com mais de 3 mil títulos doados', 'Fernanda Rocha', 44, false],
+      ['saude', 'Hospital regional inaugura nova ala de atendimento pediátrico',
+        'Unidade conta com 30 leitos e equipe especializada', 'Ana Paula', 22, false],
+      ['policia', 'Polícia reforça patrulhamento nos bairros durante as festas',
+        'Operação de fim de ano começa nesta sexta-feira', 'Redação', 50, false],
     ];
     const corpo = (sub) => `<p>${sub}. A informação foi confirmada à reportagem nesta manhã e deve impactar diretamente o dia a dia da população.</p>
 <p>Segundo os responsáveis, o planejamento começou há vários meses e passou por consultas públicas com moradores e representantes de entidades locais.</p>

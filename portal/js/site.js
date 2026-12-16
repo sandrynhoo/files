@@ -32,16 +32,30 @@ const tag = (cat) => {
   return `<a class="tag" style="--cor:${c.cor}" href="#/categoria/${c.slug}">${Fmt.esc(c.nome)}</a>`;
 };
 
+const capa = (m) => urlImg(m.imagem) || Store.capaPadrao(Store.categoria(m.categoria).nome, Store.categoria(m.categoria).cor);
+
+// Card padrão: foto, editoria, título e hora. Linha fina só nos tipos "grande" e "horizontal".
 const card = (m, tipo = '') => `
   <article class="card ${tipo}">
-    <a href="#/materia/${m.slug}" class="card-img"><img src="${urlImg(m.imagem) || Store.capaPadrao(Store.categoria(m.categoria).nome, Store.categoria(m.categoria).cor)}" alt="" loading="lazy"></a>
+    <a href="#/materia/${m.slug}" class="card-img" tabindex="-1" aria-hidden="true"><img src="${capa(m)}" alt="" loading="lazy"></a>
     <div class="card-body">
-      ${tag(m.categoria)}
+      ${tipo === 'compacto' ? '' : tag(m.categoria)}
       <h3><a href="#/materia/${m.slug}">${Fmt.esc(m.titulo)}</a></h3>
-      ${tipo !== 'mini' && m.subtitulo ? `<p class="card-sub">${Fmt.esc(m.subtitulo)}</p>` : ''}
-      <div class="meta">${Fmt.esc(m.autor || 'Redação')} · ${Fmt.relativo(m.data)}</div>
+      ${(tipo === 'grande' || tipo === 'horizontal') && m.subtitulo ? `<p class="card-sub">${Fmt.esc(m.subtitulo)}</p>` : ''}
+      <div class="meta">${tipo === 'compacto' ? '' : Fmt.esc(m.autor || 'Redação') + ' · '}${Fmt.relativo(m.data)}</div>
     </div>
   </article>`;
+
+// Bloco com a foto ocupando tudo e o título por cima
+const tile = (m, extra = '') => `
+  <a class="tile sobre-imagem ${extra}" href="#/materia/${m.slug}">
+    <img src="${capa(m)}" alt="" loading="lazy">
+    <div class="tile-texto">
+      <span class="tag" style="--cor:${Store.categoria(m.categoria).cor}">${Fmt.esc(Store.categoria(m.categoria).nome)}</span>
+      <h3>${Fmt.esc(m.titulo)}</h3>
+      <span class="meta">${Fmt.relativo(m.data)}</span>
+    </div>
+  </a>`;
 
 function sidebar(excluirId) {
   const lidas = recentes.filter(m => m.id !== excluirId)
@@ -80,41 +94,115 @@ function home() {
     app.innerHTML = `<div class="vazio"><h2>Nenhuma matéria publicada ainda</h2><p><a href="admin.html">Acesse o painel</a> para publicar a primeira.</p></div>`;
     return;
   }
-  const destaques = [...lista.filter(m => m.destaque), ...lista.filter(m => !m.destaque)].slice(0, 3);
-  const ids = new Set(destaques.map(m => m.id));
-  const resto = lista.filter(m => !ids.has(m.id));
-  const [principal, ...secund] = destaques;
+  // Manchetes do carrossel: as marcadas como destaque (até 5); se faltar, completa com as mais recentes
+  const marcadas = lista.filter(m => m.destaque).slice(0, 5);
+  const manchetes = marcadas.length >= 3 ? marcadas : [...marcadas, ...lista.filter(m => !m.destaque)].slice(0, 3);
+  const usados = new Set(manchetes.map(m => m.id));
+  const mosaico = lista.filter(m => !usados.has(m.id)).slice(0, 4);
+  mosaico.forEach(m => usados.add(m.id));
+  const resto = lista.filter(m => !usados.has(m.id));
 
   const blocosCat = Store.CATEGORIAS.map(c => {
-    const ms = lista.filter(m => m.categoria === c.slug).slice(0, 3);
-    if (!ms.length) return '';
+    const ms = lista.filter(m => m.categoria === c.slug).slice(0, 4);
+    if (ms.length < 2) return '';   // bloco só aparece com pelo menos 2 matérias
+    const [prim, ...outras] = ms;
     return `<section class="bloco-cat">
-      <div class="secao-titulo" style="--cor:${c.cor}"><h2>${c.nome}</h2><a href="#/categoria/${c.slug}">Ver mais →</a></div>
-      <div class="grid grid-3">${ms.map(m => card(m)).join('')}</div>
+      <div class="secao-titulo" style="--cor:${c.cor}"><h2>${c.nome}</h2><a href="#/categoria/${c.slug}">Ver tudo →</a></div>
+      <div class="bloco-cat-grid">
+        ${tile(prim, 'largo')}
+        <div class="bloco-cat-lista">${outras.map(m => card(m, 'compacto')).join('') || ''}</div>
+      </div>
     </section>`;
   }).join('');
 
+  const [u1, u2, ...uResto] = resto;
   app.innerHTML = `
-    <section class="destaques">
-      <article class="destaque-principal">
-        <a href="#/materia/${principal.slug}"><img src="${urlImg(principal.imagem) || Store.capaPadrao('')}" alt=""></a>
-        <div class="destaque-texto">
-          ${tag(principal.categoria)}
-          <h1><a href="#/materia/${principal.slug}">${Fmt.esc(principal.titulo)}</a></h1>
-          <p>${Fmt.esc(principal.subtitulo || '')}</p>
-        </div>
-      </article>
-      <div class="destaques-sec">${secund.map(m => card(m, 'horizontal')).join('')}</div>
-    </section>
+    ${carrossel(manchetes)}
+    ${mosaico.length ? `<section class="mosaico">${mosaico.map(m => tile(m)).join('')}</section>` : ''}
 
     <div class="layout">
       <div>
-        <div class="secao-titulo"><h2>Últimas notícias</h2></div>
-        <div class="grid grid-3">${resto.slice(0, 6).map(m => card(m)).join('') || '<p>Sem outras matérias.</p>'}</div>
+        ${resto.length ? `
+          <div class="secao-titulo"><h2>Últimas notícias</h2></div>
+          <div class="grid grid-2 ultimas-topo">${[u1, u2].filter(Boolean).map(m => card(m, 'grande')).join('')}</div>
+          ${uResto.length ? `<div class="grid grid-3">${uResto.slice(0, 6).map(m => card(m)).join('')}</div>` : ''}` : ''}
         ${blocosCat}
       </div>
       ${sidebar()}
     </div>`;
+  iniciarCarrossel();
+}
+
+/* ---------- Carrossel ---------- */
+function carrossel(ms) {
+  const seta = (dir, d) => `<button class="carrossel-seta ${dir}" aria-label="${dir === 'ant' ? 'Anterior' : 'Próxima'}">
+    <svg viewBox="0 0 24 24" width="20" height="20"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  return `
+    <section class="carrossel" aria-roledescription="carrossel" aria-label="Manchetes">
+      ${ms.map((m, i) => `
+        <article class="slide sobre-imagem ${i === 0 ? 'ativo' : ''}" aria-roledescription="slide" aria-label="${i + 1} de ${ms.length}" ${i ? 'aria-hidden="true"' : ''}>
+          <img src="${capa(m)}" alt="" ${i ? 'loading="lazy"' : ''}>
+          <div class="slide-texto">
+            ${tag(m.categoria)}
+            <h1><a href="#/materia/${m.slug}" ${i ? 'tabindex="-1"' : ''}>${Fmt.esc(m.titulo)}</a></h1>
+            ${m.subtitulo ? `<p>${Fmt.esc(m.subtitulo)}</p>` : ''}
+            <div class="meta">${Fmt.esc(m.autor || 'Redação')} · ${Fmt.relativo(m.data)}</div>
+          </div>
+        </article>`).join('')}
+      ${ms.length > 1 ? `
+        ${seta('ant', 'M15 5l-7 7 7 7')}${seta('prox', 'M9 5l7 7-7 7')}
+        <div class="carrossel-pontos">${ms.map((_, i) => `<button class="${i === 0 ? 'ativo' : ''}" aria-label="Manchete ${i + 1}"></button>`).join('')}</div>` : ''}
+    </section>`;
+}
+
+let timerCarrossel = null;
+function iniciarCarrossel() {
+  clearInterval(timerCarrossel);
+  const el = $('.carrossel'); if (!el) return;
+  const slides = [...el.querySelectorAll('.slide')], pontos = [...el.querySelectorAll('.carrossel-pontos button')];
+  if (slides.length < 2) return;
+  const TEMPO = 7000;
+  const estatico = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.style.setProperty('--tempo', TEMPO + 'ms');
+  el.classList.toggle('estatico', estatico);
+  let atual = 0, pausado = false;
+
+  const ir = (n) => {
+    atual = (n + slides.length) % slides.length;
+    slides.forEach((s, i) => {
+      s.classList.toggle('ativo', i === atual);
+      s.setAttribute('aria-hidden', i !== atual);
+      s.querySelector('h1 a').tabIndex = i === atual ? 0 : -1;
+    });
+    pontos.forEach((p, i) => {
+      p.classList.remove('ativo');
+      if (i === atual) { void p.offsetWidth; p.classList.add('ativo'); } // reinicia a barrinha de progresso
+    });
+    reiniciar();
+  };
+  const reiniciar = () => {
+    clearInterval(timerCarrossel);
+    if (!estatico && !pausado) timerCarrossel = setInterval(() => { if (!$('.carrossel')) return clearInterval(timerCarrossel); ir(atual + 1); }, TEMPO);
+  };
+  const pausar = (v) => { pausado = v; el.classList.toggle('pausado', v); reiniciar(); };
+
+  el.querySelector('.ant').onclick = () => ir(atual - 1);
+  el.querySelector('.prox').onclick = () => ir(atual + 1);
+  pontos.forEach((p, i) => p.onclick = () => ir(i));
+  el.addEventListener('mouseenter', () => pausar(true));
+  el.addEventListener('mouseleave', () => pausar(false));
+  el.addEventListener('focusin', () => pausar(true));
+  el.addEventListener('focusout', () => pausar(false));
+
+  // Arrastar com o dedo no celular
+  let x0 = null;
+  el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  el.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 45) ir(atual + (dx < 0 ? 1 : -1));
+  });
+  reiniciar();
 }
 
 function listagem(titulo, lista, pagina, base, cor) {
@@ -198,6 +286,7 @@ async function rota() {
   document.title = cfg.nome;
   document.body.classList.remove('menu-aberto');
   marcarMenu(partes);
+  clearInterval(timerCarrossel);
   app.classList.add('carregando');
   try {
     if (partes[0] === 'materia' && partes[1]) await materia(partes[1]);
@@ -225,7 +314,6 @@ function montarLayout() {
   $('#siteSlogan').textContent = cfg.slogan;
   $('#footerNome').textContent = cfg.nome;
   $('#footerSlogan').textContent = cfg.slogan;
-  document.querySelectorAll('.logo-mark').forEach(el => el.textContent = (cfg.nome[0] || 'R').toUpperCase());
   $('#copy').textContent = `© ${new Date().getFullYear()} ${cfg.nome}. Todos os direitos reservados.`;
   $('#hoje').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -245,6 +333,13 @@ function montarLayout() {
     if (t) location.hash = `#/busca/${encodeURIComponent(t)}`;
   };
   $('#menuToggle').onclick = () => document.body.classList.toggle('menu-aberto');
+
+  // Modo claro / escuro (a escolha fica salva no navegador)
+  $('#btnTema').onclick = () => {
+    const novo = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro';
+    document.documentElement.dataset.tema = novo;
+    localStorage.setItem('portal_tema', novo);
+  };
 }
 
 async function iniciar() {
