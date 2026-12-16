@@ -19,7 +19,7 @@ Depois acesse http://localhost:8000.
 
 - Página inicial com matéria principal em destaque, dois destaques secundários, "Últimas notícias" e blocos por editoria
 - Faixa "Últimas" rolando no topo
-- Páginas de editoria (Cidade, Política, Esportes, Polícia, Economia, Cultura, Saúde), com paginação
+- Editorias de esporte (Brasileirão, Seleção, Mercado da bola, Copas, Futebol mundial, Mais esportes, Resenha), com paginação
 - Busca
 - Página da matéria com título, linha fina, autor, data, tempo de leitura, foto com legenda, compartilhamento (WhatsApp, Facebook, X, copiar link), tags e "Leia também"
 - Barra lateral com "Mais lidas", editorias e espaço de publicidade

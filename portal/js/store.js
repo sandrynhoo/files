@@ -5,17 +5,17 @@
    Todas as funções de dados são assíncronas (retornam Promise).
    ========================================================== */
 const Store = (() => {
-  // Cores das editorias: tons sóbrios que combinam com a base branca
+  // Editorias de esporte (cores sóbrias que combinam com a base branca)
   const CATEGORIAS = [
-    { slug: 'cidade', nome: 'Cidade', cor: '#1c3d72' },
-    { slug: 'politica', nome: 'Política', cor: '#8a2f2f' },
-    { slug: 'esportes', nome: 'Esportes', cor: '#0d7a45' },
-    { slug: 'policia', nome: 'Polícia', cor: '#4a4f55' },
-    { slug: 'economia', nome: 'Economia', cor: '#9a6a00' },
-    { slug: 'cultura', nome: 'Cultura', cor: '#6a4a8c' },
-    { slug: 'saude', nome: 'Saúde', cor: '#14707a' },
-  ];  const configPadrao = {
-    nome: 'Hat Trick', slogan: 'Notícias com precisão',
+    { slug: 'brasileirao', nome: 'Brasileirão', cor: '#0d7a45' },
+    { slug: 'selecao', nome: 'Seleção', cor: '#8f6c00' },
+    { slug: 'mercado', nome: 'Mercado da bola', cor: '#1c3d72' },
+    { slug: 'copas', nome: 'Copas', cor: '#7a2e3b' },
+    { slug: 'mundo', nome: 'Futebol mundial', cor: '#14707a' },
+    { slug: 'mais-esportes', nome: 'Mais esportes', cor: '#6a4a8c' },
+    { slug: 'resenha', nome: 'Resenha', cor: '#4a4f55' },
+  ]; const configPadrao = {
+    nome: 'Hat Trick', slogan: 'Futebol e esporte, sem firula',
     instagram: '', facebook: '', youtube: '', whatsapp: '',
   };
   // Colunas usadas em listagens (sem o texto completo, para carregar rápido)
@@ -27,7 +27,10 @@ const Store = (() => {
     return String(txt).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'materia';
   }
-  function categoria(slug) { return CATEGORIAS.find(c => c.slug === slug) || { slug, nome: slug, cor: '#555' }; }
+  function categoria(slug) {
+    return CATEGORIAS.find(c => c.slug === slug) ||
+      { slug, nome: String(slug || 'Geral').replace(/-/g, ' ').replace(/^./, l => l.toUpperCase()), cor: '#5b6168' };
+  }
 
   // Imagem de capa padrão gerada em SVG (não depende de internet)
   function capaPadrao(titulo, cor = '#0a66c2') {
@@ -48,47 +51,48 @@ const Store = (() => {
 
   function exemplos() {
     const agora = Date.now(), h = 3600e3;
+    // Clubes e atletas fictícios, só para demonstração
     const base = [
-      ['cidade', 'Prefeitura anuncia reforma completa da praça central a partir de janeiro',
-        'Obra deve durar seis meses e inclui nova iluminação, playground e acessibilidade', 'Maria Souza', 2, true],
-      ['politica', 'Câmara aprova orçamento de 2027 em votação apertada',
-        'Texto foi aprovado por 8 votos a 7 e segue para sanção do prefeito', 'João Lima', 5, true],
-      ['esportes', 'Time local vence clássico e assume a liderança do campeonato',
-        'Gol da vitória saiu nos acréscimos do segundo tempo', 'Carlos Melo', 8, true],
-      ['saude', 'Campanha de vacinação é prorrogada até o fim do mês',
-        'Postos de saúde terão horário estendido aos sábados', 'Ana Paula', 12, false],
-      ['economia', 'Comércio projeta aumento de 12% nas vendas de fim de ano',
-        'Associação comercial aponta otimismo entre os lojistas', 'Redação', 20, false],
-      ['cultura', 'Festival de música reúne 20 mil pessoas no fim de semana',
-        'Evento contou com artistas regionais e nacionais', 'Fernanda Rocha', 26, false],
-      ['policia', 'Operação apreende carga de produtos falsificados na rodovia',
-        'Ação conjunta das polícias durou mais de 10 horas', 'Redação', 30, false],
-      ['cidade', 'Novo horário dos ônibus começa a valer na segunda-feira',
-        'Mudança atende pedido de moradores dos bairros mais afastados', 'Maria Souza', 40, false],
-      ['esportes', 'Seleção sub-20 convoca três jogadores da região para amistosos',
-        'Atletas se apresentam na próxima semana e disputam vaga no torneio continental', 'Carlos Melo', 3, true],
-      ['esportes', 'Estádio municipal recebe novo gramado e iluminação em LED',
-        'Reforma permite jogos noturnos transmitidos pela televisão', 'Carlos Melo', 15, false],
-      ['esportes', 'Escolinha de futebol abre 200 vagas gratuitas para crianças',
-        'Inscrições vão até o dia 20 e podem ser feitas pela internet', 'Ana Paula', 34, false],
-      ['politica', 'Vereadores discutem projeto que amplia ciclovias no centro',
-        'Proposta prevê 12 km de novas faixas exclusivas até 2028', 'João Lima', 18, false],
-      ['economia', 'Feira de empreendedorismo reúne 150 expositores no sábado',
-        'Evento terá palestras gratuitas e rodada de negócios', 'Redação', 28, false],
-      ['cultura', 'Biblioteca pública ganha espaço de leitura para crianças',
-        'Acervo infantil foi ampliado com mais de 3 mil títulos doados', 'Fernanda Rocha', 44, false],
-      ['saude', 'Hospital regional inaugura nova ala de atendimento pediátrico',
-        'Unidade conta com 30 leitos e equipe especializada', 'Ana Paula', 22, false],
-      ['policia', 'Polícia reforça patrulhamento nos bairros durante as festas',
-        'Operação de fim de ano começa nesta sexta-feira', 'Redação', 50, false],
+      ['brasileirao', 'Líder vence fora de casa e abre cinco pontos de vantagem na tabela',
+        'Gol de cabeça no segundo tempo garantiu a vitória e manteve a invencibilidade de 12 jogos', 'Carlos Melo', 2, true],
+      ['selecao', 'Técnico da Seleção divulga lista com quatro novidades para as Eliminatórias',
+        'Convocação tem dois laterais estreantes e o retorno de um meia que não era chamado desde 2024', 'Ana Paula', 4, true],
+      ['mercado', 'Meia de 23 anos vira prioridade do clube para a próxima temporada',
+        'Diretoria já fez a primeira proposta e espera resposta até o fim da semana', 'João Lima', 6, true],
+      ['copas', 'Sorteio define os adversários brasileiros na fase de grupos da Libertadores',
+        'Dois grupos terão confrontos entre times do mesmo país já na primeira fase', 'Fernanda Rocha', 9, false],
+      ['brasileirao', 'Rodada do fim de semana tem três clássicos estaduais',
+        'Confira horários, prováveis escalações e onde assistir aos jogos', 'Redação', 11, false],
+      ['mundo', 'Atacante brasileiro marca duas vezes e é eleito o melhor em campo na Europa',
+        'Jogador chega a 14 gols na temporada e entra na briga pela artilharia da liga', 'Carlos Melo', 14, false],
+      ['resenha', 'Resenha: os cinco gols mais bonitos da rodada',
+        'Teve bicicleta, chute de fora da área e até gol olímpico; vote no seu favorito', 'Redação', 16, false],
+      ['mais-esportes', 'Seleção feminina de vôlei vence e garante vaga na fase final',
+        'Equipe virou o jogo depois de perder os dois primeiros sets', 'Ana Paula', 19, false],
+      ['brasileirao', 'Artilheiro do campeonato chega a 18 gols e iguala marca histórica do clube',
+        'Centroavante de 29 anos marcou em seis jogos seguidos', 'Carlos Melo', 23, false],
+      ['mercado', 'Diretoria confirma renovação do capitão até 2028',
+        'Zagueiro de 31 anos é o jogador com mais partidas pelo elenco atual', 'João Lima', 26, false],
+      ['copas', 'Copa do Brasil: mandante leva vantagem mínima para o jogo de volta',
+        'Gol solitário saiu de pênalti, marcado com auxílio do VAR aos 40 do segundo tempo', 'Fernanda Rocha', 30, false],
+      ['selecao', 'Seleção sub-20 convoca três jogadores revelados na região',
+        'Atletas se apresentam na próxima semana e disputam vaga no torneio continental', 'Ana Paula', 34, false],
+      ['mais-esportes', 'Piloto brasileiro larga em terceiro no GP deste domingo',
+        'Melhor posição de largada da temporada veio com volta perfeita no último minuto do treino', 'Redação', 38, false],
+      ['mundo', 'Liga europeia anuncia mudança no formato a partir da próxima temporada',
+        'Competição passa a ter fase de mata-mata entre os oito primeiros colocados', 'Fernanda Rocha', 42, false],
+      ['resenha', 'Coluna: o VAR precisa explicar mais e demorar menos',
+        'Áudio das revisões deveria ser público ao fim de cada rodada', 'João Lima', 47, false],
+      ['brasileirao', 'Lanterna troca de técnico pela terceira vez na temporada',
+        'Novo treinador chega com a missão de tirar o time da zona de rebaixamento', 'Carlos Melo', 52, false],
     ];
-    const corpo = (sub) => `<p>${sub}. A informação foi confirmada à reportagem nesta manhã e deve impactar diretamente o dia a dia da população.</p>
-<p>Segundo os responsáveis, o planejamento começou há vários meses e passou por consultas públicas com moradores e representantes de entidades locais.</p>
-<h2>O que muda</h2>
-<p>Entre as principais mudanças estão a ampliação do atendimento e a melhoria da estrutura existente. A expectativa é que os resultados apareçam já nas primeiras semanas.</p>
-<blockquote>“É um passo importante para toda a comunidade”, afirmou um dos envolvidos.</blockquote>
-<ul><li>Início previsto para as próximas semanas;</li><li>Acompanhamento por comissão especial;</li><li>Prestação de contas mensal.</li></ul>
-<p>A reportagem seguirá acompanhando o caso e trará novas informações assim que forem divulgadas.</p>`;
+    const corpo = (sub) => `<p>${sub}. A informação foi confirmada à reportagem nesta manhã.</p>
+<p>Nos bastidores, o clima é de confiança. Comissão técnica e jogadores tratam o momento com cautela, mas reconhecem que o desempenho recente aumentou a expectativa da torcida.</p>
+<h2>O que vem pela frente</h2>
+<p>A sequência da temporada reserva compromissos decisivos, e o planejamento leva em conta o desgaste físico do elenco e a recuperação dos atletas que estão no departamento médico.</p>
+<blockquote>“Ainda não ganhamos nada. O grupo sabe que precisa manter os pés no chão”, afirmou um dos líderes do elenco.</blockquote>
+<ul><li>Próximo compromisso já na quarta-feira;</li><li>Dois jogadores seguem em transição física;</li><li>Ingressos à venda a partir de amanhã.</li></ul>
+<p>A reportagem segue acompanhando e traz novas informações assim que forem divulgadas.</p>`;
     return base.map(([cat, titulo, sub, autor, horas, destaque], i) => {
       const c = categoria(cat);
       return {
@@ -113,7 +117,14 @@ const Store = (() => {
     const ler = () => {
       const raw = localStorage.getItem(KEY);
       if (!raw) { const s = exemplos(); localStorage.setItem(KEY, JSON.stringify(s)); return s; }
-      try { return JSON.parse(raw); } catch { return []; }
+      let lista;
+      try { lista = JSON.parse(raw); } catch { return []; }
+      // Se só existem as matérias de exemplo antigas (editorias gerais), troca pelas de esporte
+      const soExemplos = lista.length && lista.every(m => /^m\d{1,2}$/.test(m.id));
+      if (soExemplos && lista.some(m => !CATEGORIAS.some(c => c.slug === m.categoria))) {
+        lista = exemplos(); localStorage.setItem(KEY, JSON.stringify(lista));
+      }
+      return lista;
     };
     const gravar = list => localStorage.setItem(KEY, JSON.stringify(list));
 

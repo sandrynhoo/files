@@ -11,7 +11,7 @@ create table if not exists public.materias (
   titulo      text not null,
   subtitulo   text not null default '',
   conteudo    text not null default '',
-  categoria   text not null default 'cidade',
+  categoria   text not null default 'brasileirao',
   autor       text not null default 'Redação',
   imagem      text not null default '',
   legenda     text not null default '',
