@@ -1,6 +1,6 @@
 # Portal de notícias (estilo WordPress)
 
-Um site de matérias com **painel de redação** parecido com o WordPress. É feito só em HTML, CSS e JavaScript, sem servidor e sem instalação.
+Um site de matérias com **painel de redação** parecido com o WordPress. É feito só em HTML, CSS e JavaScript, e pode usar o **Supabase** como banco de dados.
 
 ## Como abrir
 
@@ -36,14 +36,37 @@ Depois acesse http://localhost:8000.
   - Pré-visualização, Ctrl+S para salvar, e colagem do Word ou de outros sites sem a formatação suja
 - **Configurações:** nome do site, slogan, redes sociais, e backup para exportar e importar as matérias em `.json`
 
-## Importante: onde ficam as matérias
+## Onde ficam as matérias: dois modos
 
-As matérias ficam salvas no **navegador** (localStorage). Isso quer dizer que:
+| Modo | Quando | Onde salva |
+|---|---|---|
+| 🟡 **Local** | `js/config.js` em branco (padrão) | No navegador. Bom para testar, mas ninguém mais vê |
+| 🟢 **Banco de dados** | `js/config.js` preenchido | No **Supabase**, com login de editores e fotos na nuvem. É o modo para o site no ar |
 
-- Só aparecem no computador e no navegador onde foram escritas
-- Limpar os dados do navegador apaga as matérias, então use **Exportar backup** com frequência
+Para ligar o banco de dados, siga o passo a passo em **[`supabase/LEIAME.md`](supabase/LEIAME.md)**. Leva uns 10 minutos e o plano gratuito basta.
 
-Para um site no ar, em que várias pessoas escrevem e todo mundo lê, é preciso ligar o painel a um banco de dados ou backend, como Firebase, Supabase ou uma API própria. As funções de dados estão todas em `js/store.js`, para facilitar essa troca.
+No modo banco de dados:
+- O painel pede **login** (e-mail e senha), e só e-mails cadastrados na tabela `editores` conseguem publicar
+- Rascunhos e matérias agendadas ficam invisíveis para os leitores, inclusive pelo link direto
+- As fotos enviadas são reduzidas e guardadas no Supabase Storage
+- A busca é feita direto no banco (título, linha fina e texto)
+
+### Estrutura dos arquivos
+
+```
+portal/
+├── index.html          site público
+├── admin.html          painel do redator
+├── css/                estilos
+├── js/config.js        ← dados de conexão com o Supabase
+├── js/store.js         camada de dados (modo local e modo banco)
+├── js/site.js          páginas do site
+├── js/admin.js         painel
+├── js/vendor/          biblioteca do Supabase (supabase-js 2.120.1)
+└── supabase/
+    ├── schema.sql      tabelas, permissões e armazenamento de fotos
+    └── LEIAME.md       passo a passo de configuração
+```
 
 ## Personalizar
 

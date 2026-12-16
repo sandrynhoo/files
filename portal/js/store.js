@@ -1,10 +1,10 @@
 /* ==========================================================
-   Armazenamento das matérias (localStorage) — "banco de dados"
+   Camada de dados das matérias
+   - Modo NUVEM: Supabase (quando js/config.js está preenchido)
+   - Modo LOCAL: localStorage do navegador
+   Todas as funções de dados são assíncronas (retornam Promise).
    ========================================================== */
 const Store = (() => {
-  const KEY = 'portal_materias_v1';
-  const CFG = 'portal_config_v1';
-
   const CATEGORIAS = [
     { slug: 'cidade', nome: 'Cidade', cor: '#0a66c2' },
     { slug: 'politica', nome: 'Política', cor: '#b3261e' },
@@ -14,21 +14,24 @@ const Store = (() => {
     { slug: 'cultura', nome: 'Cultura', cor: '#7b3fa0' },
     { slug: 'saude', nome: 'Saúde', cor: '#0f8b8d' },
   ];
-
   const configPadrao = {
-    nome: 'Redação Digital',
-    slogan: 'Informação com credibilidade',
+    nome: 'Redação Digital', slogan: 'Informação com credibilidade',
     instagram: '', facebook: '', youtube: '', whatsapp: '',
   };
+  // Colunas usadas em listagens (sem o texto completo, para carregar rápido)
+  const COLS_LISTA = 'id,slug,titulo,subtitulo,categoria,autor,imagem,status,destaque,data,views,tags';
+  const LIMITE = 500;
 
+  /* ---------- Utilitários ---------- */
   function slugify(txt) {
     return String(txt).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'materia';
   }
+  function categoria(slug) { return CATEGORIAS.find(c => c.slug === slug) || { slug, nome: slug, cor: '#555' }; }
 
   // Imagem de capa padrão gerada em SVG (não depende de internet)
   function capaPadrao(titulo, cor = '#0a66c2') {
-    const t = String(titulo || '').slice(0, 40).replace(/[<&>"]/g, '');
+    const t = String(titulo || '').slice(0, 40).replace(/[<&>"']/g, '');
     const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='675'>
       <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
       <stop offset='0' stop-color='${cor}'/><stop offset='1' stop-color='#111'/></linearGradient></defs>
@@ -39,7 +42,13 @@ const Store = (() => {
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 
-  function seed() {
+  const visivel = m => m.status === 'publicado' && new Date(m.data) <= new Date();
+  const porData = (a, b) => new Date(b.data) - new Date(a.data);
+  const textoBusca = m => (m.titulo + ' ' + (m.subtitulo || '') + ' ' + (m.conteudo || '') + ' ' + (m.tags || []).join(' '))
+    .replace(/<[^>]+>/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  function exemplos() {
     const agora = Date.now(), h = 3600e3;
     const base = [
       ['cidade', 'Prefeitura anuncia reforma completa da praça central a partir de janeiro',
@@ -59,79 +68,211 @@ const Store = (() => {
       ['cidade', 'Novo horário dos ônibus começa a valer na segunda-feira',
         'Mudança atende pedido de moradores dos bairros mais afastados', 'Maria Souza', 40, false],
     ];
-    const corpo = (sub) => `
-      <p>${sub}. A informação foi confirmada à reportagem nesta manhã e deve impactar diretamente o dia a dia da população.</p>
-      <p>Segundo os responsáveis, o planejamento começou há vários meses e passou por consultas públicas com moradores e representantes de entidades locais.</p>
-      <h2>O que muda</h2>
-      <p>Entre as principais mudanças estão a ampliação do atendimento e a melhoria da estrutura existente. A expectativa é que os resultados apareçam já nas primeiras semanas.</p>
-      <blockquote>“É um passo importante para toda a comunidade”, afirmou um dos envolvidos.</blockquote>
-      <ul><li>Início previsto para as próximas semanas;</li><li>Acompanhamento por comissão especial;</li><li>Prestação de contas mensal.</li></ul>
-      <p>A reportagem seguirá acompanhando o caso e trará novas informações assim que forem divulgadas.</p>`;
+    const corpo = (sub) => `<p>${sub}. A informação foi confirmada à reportagem nesta manhã e deve impactar diretamente o dia a dia da população.</p>
+<p>Segundo os responsáveis, o planejamento começou há vários meses e passou por consultas públicas com moradores e representantes de entidades locais.</p>
+<h2>O que muda</h2>
+<p>Entre as principais mudanças estão a ampliação do atendimento e a melhoria da estrutura existente. A expectativa é que os resultados apareçam já nas primeiras semanas.</p>
+<blockquote>“É um passo importante para toda a comunidade”, afirmou um dos envolvidos.</blockquote>
+<ul><li>Início previsto para as próximas semanas;</li><li>Acompanhamento por comissão especial;</li><li>Prestação de contas mensal.</li></ul>
+<p>A reportagem seguirá acompanhando o caso e trará novas informações assim que forem divulgadas.</p>`;
     return base.map(([cat, titulo, sub, autor, horas, destaque], i) => {
-      const c = CATEGORIAS.find(x => x.slug === cat);
+      const c = categoria(cat);
       return {
-        id: 'm' + (i + 1), slug: slugify(titulo), titulo, subtitulo: sub, categoria: cat,
-        autor, conteudo: corpo(sub), imagem: capaPadrao(c.nome, c.cor), legenda: 'Foto: Divulgação',
-        tags: [c.nome], status: 'publicado', destaque,
-        data: new Date(agora - horas * h).toISOString(), atualizado: null, views: Math.floor(Math.random() * 900) + 50,
+        id: 'm' + (i + 1), slug: slugify(titulo), titulo, subtitulo: sub, categoria: cat, autor,
+        conteudo: corpo(sub), imagem: capaPadrao(c.nome, c.cor), legenda: 'Foto: Divulgação',
+        tags: [c.nome], status: 'publicado', destaque, data: new Date(agora - horas * h).toISOString(),
+        atualizado: null, views: Math.floor(Math.random() * 900) + 50,
       };
     });
   }
 
-  function all() {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) { const s = seed(); localStorage.setItem(KEY, JSON.stringify(s)); return s; }
-    try { return JSON.parse(raw); } catch { return []; }
+  // Campos que existem na tabela (evita enviar lixo ao banco)
+  const CAMPOS = ['id', 'slug', 'titulo', 'subtitulo', 'conteudo', 'categoria', 'autor', 'imagem', 'legenda',
+    'tags', 'status', 'destaque', 'data', 'atualizado', 'views'];
+  const limpar = m => Object.fromEntries(CAMPOS.filter(k => m[k] !== undefined).map(k => [k, m[k]]));
+
+  /* ==========================================================
+     MODO LOCAL (localStorage)
+     ========================================================== */
+  function criarLocal() {
+    const KEY = 'portal_materias_v1', CFG = 'portal_config_v1';
+    const ler = () => {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) { const s = exemplos(); localStorage.setItem(KEY, JSON.stringify(s)); return s; }
+      try { return JSON.parse(raw); } catch { return []; }
+    };
+    const gravar = list => localStorage.setItem(KEY, JSON.stringify(list));
+
+    return {
+      async publicadas({ categoria: cat } = {}) {
+        return ler().filter(visivel).filter(m => !cat || m.categoria === cat).sort(porData);
+      },
+      async buscar(termo) {
+        const t = semAcento(termo);
+        return ler().filter(visivel).filter(m => textoBusca(m).includes(t)).sort(porData);
+      },
+      async todas() { return ler().sort(porData); },
+      async get(id) { return ler().find(m => m.id === id) || null; },
+      async bySlug(slug) { return ler().find(m => m.slug === slug) || null; },
+      async save(m) {
+        const list = ler();
+        m = limpar(m);
+        if (!m.id) m.id = 'm' + Date.now().toString(36);
+        const base = slugify(m.slug || m.titulo); let slug = base, n = 2;
+        while (list.some(x => x.slug === slug && x.id !== m.id)) slug = base + '-' + n++;
+        m.slug = slug;
+        const i = list.findIndex(x => x.id === m.id);
+        if (i >= 0) { m.atualizado = new Date().toISOString(); list[i] = { ...list[i], ...m }; }
+        else list.push({ views: 0, ...m });
+        gravar(list);
+        return list.find(x => x.id === m.id);
+      },
+      async remove(id) { gravar(ler().filter(m => m.id !== id)); },
+      async view(id) {
+        const list = ler(), m = list.find(x => x.id === id);
+        if (m) { m.views = (m.views || 0) + 1; gravar(list); }
+      },
+      async config() { return { ...configPadrao, ...JSON.parse(localStorage.getItem(CFG) || '{}') }; },
+      async saveConfig(c) { localStorage.setItem(CFG, JSON.stringify(c)); },
+      async importarMaterias(lista) { gravar(lista); },
+      async resetar() { localStorage.removeItem(KEY); ler(); },
+      // Sem servidor, a imagem fica embutida (data URL)
+      async uploadImagem(blob) {
+        return new Promise((ok, erro) => {
+          const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = erro; r.readAsDataURL(blob);
+        });
+      },
+      async sessao() { return { user: { email: 'modo local' } }; },
+      async entrar() { return true; },
+      async sair() {},
+    };
   }
-  function saveAll(list) { localStorage.setItem(KEY, JSON.stringify(list)); }
 
-  function publicadas() {
-    return all().filter(m => m.status === 'publicado' && new Date(m.data) <= new Date())
-      .sort((a, b) => new Date(b.data) - new Date(a.data));
+  /* ==========================================================
+     MODO NUVEM (Supabase)
+     ========================================================== */
+  function criarNuvem(sb) {
+    const ok = ({ data, error }) => { if (error) throw traduzirErro(error); return data; };
+    const agora = () => new Date().toISOString();
+    const pub = (q) => q.eq('status', 'publicado').lte('data', agora());
+
+    async function slugLivre(base, id) {
+      const { data } = await sb.from('materias').select('id,slug').like('slug', base + '%');
+      const usados = new Set((data || []).filter(x => x.id !== id).map(x => x.slug));
+      let slug = base, n = 2;
+      while (usados.has(slug)) slug = base + '-' + n++;
+      return slug;
+    }
+
+    return {
+      async publicadas({ categoria: cat } = {}) {
+        let q = pub(sb.from('materias').select(COLS_LISTA));
+        if (cat) q = q.eq('categoria', cat);
+        return ok(await q.order('data', { ascending: false }).limit(LIMITE));
+      },
+      async buscar(termo) {
+        // remove caracteres que quebram o filtro do PostgREST
+        const t = termo.replace(/[,()%*"\\]/g, ' ').trim();
+        if (!t) return [];
+        const p = `%${t}%`;
+        return ok(await pub(sb.from('materias').select(COLS_LISTA))
+          .or(`titulo.ilike.${p},subtitulo.ilike.${p},conteudo.ilike.${p}`)
+          .order('data', { ascending: false }).limit(LIMITE));
+      },
+      async todas() {
+        return ok(await sb.from('materias').select(COLS_LISTA).order('data', { ascending: false }).limit(2000));
+      },
+      async get(id) { return ok(await sb.from('materias').select('*').eq('id', id).maybeSingle()); },
+      async bySlug(slug) { return ok(await sb.from('materias').select('*').eq('slug', slug).maybeSingle()); },
+      async save(m) {
+        m = limpar(m);
+        if (m.id && !/^[0-9a-f-]{36}$/i.test(m.id)) delete m.id; // ids do modo local
+        m.slug = await slugLivre(slugify(m.slug || m.titulo), m.id);
+        delete m.views;
+        let res;
+        if (m.id) {
+          m.atualizado = agora();
+          res = await sb.from('materias').update(m).eq('id', m.id).select().maybeSingle();
+        } else {
+          res = await sb.from('materias').insert(m).select().maybeSingle();
+        }
+        const salvo = ok(res);
+        if (!salvo) throw new Error('Sem permissão para salvar. Seu e-mail está na tabela "editores"?');
+        return salvo;
+      },
+      async remove(id) {
+        const r = ok(await sb.from('materias').delete().eq('id', id).select('id'));
+        if (!r.length) throw new Error('Sem permissão para excluir.');
+      },
+      async view(id) { await sb.rpc('incrementar_views', { materia_id: id }); },
+      async config() {
+        const r = ok(await sb.from('config').select('dados').eq('id', 1).maybeSingle());
+        return { ...configPadrao, ...(r?.dados || {}) };
+      },
+      async saveConfig(c) { ok(await sb.from('config').upsert({ id: 1, dados: c })); },
+      async importarMaterias(lista) {
+        for (const m of lista) {
+          const dados = limpar(m);
+          if (!/^[0-9a-f-]{36}$/i.test(dados.id || '')) delete dados.id;
+          ok(await sb.from('materias').upsert(dados, { onConflict: dados.id ? 'id' : 'slug' }));
+        }
+      },
+      async resetar() { await this.importarMaterias(exemplos()); },
+      async uploadImagem(blob) {
+        const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+        const caminho = `${new Date().getFullYear()}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        ok(await sb.storage.from('imagens').upload(caminho, blob, { contentType: blob.type, cacheControl: '31536000' }));
+        return sb.storage.from('imagens').getPublicUrl(caminho).data.publicUrl;
+      },
+      async sessao() { return (await sb.auth.getSession()).data.session; },
+      async entrar(email, senha) { ok(await sb.auth.signInWithPassword({ email, password: senha })); return true; },
+      async sair() { await sb.auth.signOut(); },
+    };
   }
-  function get(id) { return all().find(m => m.id === id); }
-  function bySlug(slug) { return all().find(m => m.slug === slug); }
 
-  function save(m) {
-    const list = all();
-    if (!m.id) m.id = 'm' + Date.now().toString(36);
-    let slug = slugify(m.slug || m.titulo), n = 2;
-    while (list.some(x => x.slug === slug && x.id !== m.id)) slug = slugify(m.slug || m.titulo) + '-' + n++;
-    m.slug = slug;
-    const i = list.findIndex(x => x.id === m.id);
-    if (i >= 0) { m.atualizado = new Date().toISOString(); list[i] = { ...list[i], ...m }; }
-    else list.push({ views: 0, ...m });
-    saveAll(list);
-    return m;
-  }
-  function remove(id) { saveAll(all().filter(m => m.id !== id)); }
-  function view(id) {
-    const list = all(); const m = list.find(x => x.id === id);
-    if (m) { m.views = (m.views || 0) + 1; saveAll(list); }
+  function traduzirErro(e) {
+    const msg = e.message || String(e);
+    if (/Invalid login/i.test(msg)) return new Error('E-mail ou senha incorretos.');
+    if (/row-level security|permission denied|not authorized|Unauthorized/i.test(msg))
+      return new Error('Sem permissão. Seu e-mail precisa estar cadastrado na tabela "editores".');
+    if (/Failed to fetch|NetworkError/i.test(msg)) return new Error('Sem conexão com o banco de dados.');
+    return new Error(msg);
   }
 
-  function config() { return { ...configPadrao, ...JSON.parse(localStorage.getItem(CFG) || '{}') }; }
-  function saveConfig(c) { localStorage.setItem(CFG, JSON.stringify(c)); }
+  /* ---------- Escolha do modo ---------- */
+  const conf = window.PORTAL_CONFIG || {};
+  let modo = 'local', api;
+  if (conf.supabaseUrl && conf.supabaseAnonKey) {
+    if (window.supabase?.createClient) {
+      modo = 'nuvem';
+      api = criarNuvem(window.supabase.createClient(conf.supabaseUrl, conf.supabaseAnonKey));
+    } else {
+      console.error('Biblioteca do Supabase não carregou; usando modo local.');
+    }
+  }
+  api = api || criarLocal();
 
-  function categoria(slug) { return CATEGORIAS.find(c => c.slug === slug) || { slug, nome: slug, cor: '#555' }; }
-
-  function exportar() { return JSON.stringify({ config: config(), materias: all() }, null, 2); }
-  function importar(json) {
+  async function exportar() {
+    const todas = await api.todas();
+    const completas = await Promise.all(todas.map(m => api.get(m.id)));
+    return JSON.stringify({ config: await api.config(), materias: completas.filter(Boolean) }, null, 2);
+  }
+  async function importar(json) {
     const d = JSON.parse(json);
-    if (Array.isArray(d.materias)) saveAll(d.materias);
-    if (d.config) saveConfig(d.config);
+    if (!Array.isArray(d.materias)) throw new Error('Arquivo sem matérias.');
+    await api.importarMaterias(d.materias);
+    if (d.config) await api.saveConfig(d.config);
   }
-  function resetar() { localStorage.removeItem(KEY); }
 
-  return { CATEGORIAS, all, publicadas, get, bySlug, save, remove, view, config, saveConfig,
-    categoria, slugify, capaPadrao, exportar, importar, resetar };
+  return { modo, CATEGORIAS, categoria, slugify, capaPadrao, visivel, exportar, importar, ...api };
 })();
 
 /* Utilitários de data/texto */
 const Fmt = {
   data(iso) {
-    return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
-      ' às ' + new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const d = new Date(iso);
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+      ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   },
   relativo(iso) {
     const s = (Date.now() - new Date(iso)) / 1000;
@@ -142,6 +283,6 @@ const Fmt = {
     return new Date(iso).toLocaleDateString('pt-BR');
   },
   esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); },
-  textoPuro(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; },
+  textoPuro(html) { const d = document.createElement('div'); d.innerHTML = html || ''; return d.textContent || ''; },
   leitura(html) { return Math.max(1, Math.round(Fmt.textoPuro(html).split(/\s+/).length / 200)); },
 };

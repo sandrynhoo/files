@@ -7,19 +7,24 @@
    ========================================================== */
 const $ = (s, el = document) => el.querySelector(s);
 const app = $('#app');
-const cfg = Store.config();
 const POR_PAGINA = 9;
+let cfg = {};
+let recentes = [];   // matérias publicadas (cache da sessão de navegação)
 
 function limparHTML(html) {
-  // Remove scripts e handlers inline do conteúdo da matéria
+  // Remove scripts e atributos perigosos do conteúdo da matéria
   const d = document.createElement('div');
-  d.innerHTML = html;
-  d.querySelectorAll('script,iframe:not([src*="youtube"])').forEach(n => n.remove());
+  d.innerHTML = html || '';
+  d.querySelectorAll('script,style,object,embed,iframe').forEach(n => {
+    if (n.tagName === 'IFRAME' && /^https:\/\/www\.youtube(-nocookie)?\.com\/embed\//.test(n.getAttribute('src') || '')) return;
+    n.remove();
+  });
   d.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => {
     if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name);
   }));
   return d.innerHTML;
 }
+const urlImg = (src) => /^(https?:|data:image\/)/i.test(src || '') ? Fmt.esc(src) : '';
 
 /* ---------- Componentes ---------- */
 const tag = (cat) => {
@@ -29,7 +34,7 @@ const tag = (cat) => {
 
 const card = (m, tipo = '') => `
   <article class="card ${tipo}">
-    <a href="#/materia/${m.slug}" class="card-img"><img src="${m.imagem || Store.capaPadrao(m.titulo)}" alt="" loading="lazy"></a>
+    <a href="#/materia/${m.slug}" class="card-img"><img src="${urlImg(m.imagem) || Store.capaPadrao(Store.categoria(m.categoria).nome, Store.categoria(m.categoria).cor)}" alt="" loading="lazy"></a>
     <div class="card-body">
       ${tag(m.categoria)}
       <h3><a href="#/materia/${m.slug}">${Fmt.esc(m.titulo)}</a></h3>
@@ -39,7 +44,7 @@ const card = (m, tipo = '') => `
   </article>`;
 
 function sidebar(excluirId) {
-  const lidas = Store.publicadas().filter(m => m.id !== excluirId)
+  const lidas = recentes.filter(m => m.id !== excluirId)
     .sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
   return `
     <aside class="sidebar">
@@ -70,7 +75,7 @@ function paginacao(total, pagina, base) {
 
 /* ---------- Páginas ---------- */
 function home() {
-  const lista = Store.publicadas();
+  const lista = recentes;
   if (!lista.length) {
     app.innerHTML = `<div class="vazio"><h2>Nenhuma matéria publicada ainda</h2><p><a href="admin.html">Acesse o painel</a> para publicar a primeira.</p></div>`;
     return;
@@ -92,7 +97,7 @@ function home() {
   app.innerHTML = `
     <section class="destaques">
       <article class="destaque-principal">
-        <a href="#/materia/${principal.slug}"><img src="${principal.imagem}" alt=""></a>
+        <a href="#/materia/${principal.slug}"><img src="${urlImg(principal.imagem) || Store.capaPadrao('')}" alt=""></a>
         <div class="destaque-texto">
           ${tag(principal.categoria)}
           <h1><a href="#/materia/${principal.slug}">${Fmt.esc(principal.titulo)}</a></h1>
@@ -125,38 +130,38 @@ function listagem(titulo, lista, pagina, base, cor) {
     </div>`;
 }
 
-function categoria(slug, pagina) {
+async function categoria(slug, pagina) {
   const c = Store.categoria(slug);
   document.title = `${c.nome} — ${cfg.nome}`;
-  listagem(Fmt.esc(c.nome), Store.publicadas().filter(m => m.categoria === slug), pagina, `#/categoria/${slug}`, c.cor);
+  const lista = await Store.publicadas({ categoria: slug });
+  listagem(Fmt.esc(c.nome), lista, pagina, `#/categoria/${slug}`, c.cor);
 }
 
-function busca(termo, pagina) {
-  const t = termo.toLowerCase();
-  const r = Store.publicadas().filter(m =>
-    (m.titulo + ' ' + m.subtitulo + ' ' + Fmt.textoPuro(m.conteudo) + ' ' + (m.tags || []).join(' ')).toLowerCase().includes(t));
+async function busca(termo, pagina) {
   document.title = `Busca: ${termo} — ${cfg.nome}`;
+  const r = await Store.buscar(termo);
   listagem(`Resultados para “${Fmt.esc(termo)}” <small>(${r.length})</small>`, r, pagina, `#/busca/${encodeURIComponent(termo)}`);
 }
 
-function materia(slug) {
-  const m = Store.bySlug(slug);
+async function materia(slug) {
+  const m = await Store.bySlug(slug);
   const previa = new URLSearchParams(location.search).has('previa');
-  if (!m || (m.status !== 'publicado' && !previa)) {
+  if (!m || (!Store.visivel(m) && !previa)) {
     app.innerHTML = `<div class="vazio"><h2>Matéria não encontrada</h2><p><a href="#/">Voltar ao início</a></p></div>`;
     return;
   }
-  if (!previa) Store.view(m.id);
+  if (!previa) Store.view(m.id).catch(() => {});
   document.title = `${m.titulo} — ${cfg.nome}`;
-  const url = location.href;
-  const relacionadas = Store.publicadas().filter(x => x.categoria === m.categoria && x.id !== m.id).slice(0, 3);
+  const url = location.href.replace(/\?previa=1/, '');
+  const relacionadas = recentes.filter(x => x.categoria === m.categoria && x.id !== m.id).slice(0, 3);
   const enc = encodeURIComponent;
+  const img = urlImg(m.imagem);
 
   app.innerHTML = `
     <div class="layout">
       <article class="materia">
         <nav class="breadcrumb"><a href="#/">Início</a> › ${tag(m.categoria)}</nav>
-        ${m.status !== 'publicado' ? '<div class="aviso-previa">Pré-visualização — esta matéria ainda não está publicada.</div>' : ''}
+        ${!Store.visivel(m) ? '<div class="aviso-previa">Pré-visualização: esta matéria ainda não está publicada.</div>' : ''}
         <h1 class="materia-titulo">${Fmt.esc(m.titulo)}</h1>
         ${m.subtitulo ? `<p class="materia-sub">${Fmt.esc(m.subtitulo)}</p>` : ''}
         <div class="materia-meta">
@@ -170,7 +175,7 @@ function materia(slug) {
             <button class="s-link" id="copiarLink">Copiar link</button>
           </div>
         </div>
-        ${m.imagem ? `<figure class="materia-capa"><img src="${m.imagem}" alt="">${m.legenda ? `<figcaption>${Fmt.esc(m.legenda)}</figcaption>` : ''}</figure>` : ''}
+        ${img ? `<figure class="materia-capa"><img src="${img}" alt="">${m.legenda ? `<figcaption>${Fmt.esc(m.legenda)}</figcaption>` : ''}</figure>` : ''}
         <div class="conteudo">${limparHTML(m.conteudo)}</div>
         ${(m.tags || []).length ? `<div class="materia-tags"><strong>Tags:</strong> ${m.tags.map(t => `<a href="#/busca/${enc(t)}">${Fmt.esc(t)}</a>`).join('')}</div>` : ''}
         ${relacionadas.length ? `<section class="relacionadas"><div class="secao-titulo"><h2>Leia também</h2></div>
@@ -186,25 +191,31 @@ function materia(slug) {
 }
 
 /* ---------- Roteador ---------- */
-function rota() {
+async function rota() {
   const partes = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const pIdx = partes.indexOf('pagina');
   const pagina = pIdx > -1 ? Math.max(1, parseInt(partes[pIdx + 1]) || 1) : 1;
   document.title = cfg.nome;
   document.body.classList.remove('menu-aberto');
   marcarMenu(partes);
-
-  if (partes[0] === 'materia' && partes[1]) materia(partes[1]);
-  else if (partes[0] === 'categoria' && partes[1]) categoria(partes[1], pagina);
-  else if (partes[0] === 'busca' && partes[1]) busca(partes[1], pagina);
-  else home();
+  app.classList.add('carregando');
+  try {
+    if (partes[0] === 'materia' && partes[1]) await materia(partes[1]);
+    else if (partes[0] === 'categoria' && partes[1]) await categoria(partes[1], pagina);
+    else if (partes[0] === 'busca' && partes[1]) await busca(partes[1], pagina);
+    else home();
+  } catch (e) {
+    console.error(e);
+    app.innerHTML = `<div class="vazio"><h2>Não foi possível carregar</h2><p>${Fmt.esc(e.message)}</p><p><a href="#/">Tentar novamente</a></p></div>`;
+  }
+  app.classList.remove('carregando');
   window.scrollTo(0, 0);
 }
 
 function marcarMenu(partes) {
   document.querySelectorAll('#menu a').forEach(a => {
     const alvo = a.getAttribute('href');
-    a.classList.toggle('ativo', (alvo === '#/' && !partes[0]) || alvo === `#/categoria/${partes[1]}`);
+    a.classList.toggle('ativo', (alvo === '#/' && !partes[0]) || (partes[0] === 'categoria' && alvo === `#/categoria/${partes[1]}`));
   });
 }
 
@@ -214,20 +225,19 @@ function montarLayout() {
   $('#siteSlogan').textContent = cfg.slogan;
   $('#footerNome').textContent = cfg.nome;
   $('#footerSlogan').textContent = cfg.slogan;
-  $('.logo-mark').textContent = $('.logo-footer .logo-mark').textContent = (cfg.nome[0] || 'R').toUpperCase();
+  document.querySelectorAll('.logo-mark').forEach(el => el.textContent = (cfg.nome[0] || 'R').toUpperCase());
   $('#copy').textContent = `© ${new Date().getFullYear()} ${cfg.nome}. Todos os direitos reservados.`;
   $('#hoje').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   const redes = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['youtube', 'YouTube'], ['whatsapp', 'WhatsApp']]
-    .filter(([k]) => cfg[k]).map(([k, n]) => `<a href="${Fmt.esc(cfg[k])}" target="_blank" rel="noopener">${n}</a>`).join('');
+    .filter(([k]) => /^https?:\/\//.test(cfg[k] || '')).map(([k, n]) => `<a href="${Fmt.esc(cfg[k])}" target="_blank" rel="noopener">${n}</a>`).join('');
   $('#redes').innerHTML = redes;
 
   $('#menu').innerHTML = `<li><a href="#/">Início</a></li>` +
     Store.CATEGORIAS.map(c => `<li><a href="#/categoria/${c.slug}" style="--cor:${c.cor}">${c.nome}</a></li>`).join('');
   $('#footerCats').innerHTML = Store.CATEGORIAS.map(c => `<li><a href="#/categoria/${c.slug}">${c.nome}</a></li>`).join('');
 
-  const ult = Store.publicadas().slice(0, 6);
-  $('#ticker').innerHTML = ult.map(m => `<a href="#/materia/${m.slug}"><b>${Fmt.relativo(m.data)}</b> ${Fmt.esc(m.titulo)}</a>`).join('');
+  $('#ticker').innerHTML = recentes.slice(0, 6).map(m => `<a href="#/materia/${m.slug}"><b>${Fmt.relativo(m.data)}</b> ${Fmt.esc(m.titulo)}</a>`).join('');
 
   $('#formBusca').onsubmit = (e) => {
     e.preventDefault();
@@ -237,6 +247,15 @@ function montarLayout() {
   $('#menuToggle').onclick = () => document.body.classList.toggle('menu-aberto');
 }
 
-montarLayout();
-window.addEventListener('hashchange', rota);
-rota();
+async function iniciar() {
+  try {
+    [cfg, recentes] = await Promise.all([Store.config(), Store.publicadas()]);
+  } catch (e) {
+    console.error(e);
+    cfg = await Store.config().catch(() => ({ nome: 'Portal', slogan: '' }));
+  }
+  montarLayout();
+  window.addEventListener('hashchange', rota);
+  rota();
+}
+iniciar();

@@ -11,6 +11,22 @@ a { color: var(--ativo); text-decoration: none; }
 ul { list-style: none; }
 input, select, textarea { font: inherit; }
 
+/* Login */
+.login { position: fixed; inset: 0; background: var(--fundo); display: grid; place-items: center; z-index: 200; padding: 16px; }
+.login[hidden] { display: none; }
+.login-box { background: #fff; border: 1px solid var(--borda); border-radius: 6px; padding: 28px; width: 100%; max-width: 360px; box-shadow: 0 4px 20px rgba(0,0,0,.06); }
+.login-box .adm-marca { border: 0; padding: 0 0 20px; color: var(--texto); font-size: 18px; }
+.login-erro { color: var(--perigo); min-height: 1.2em; margin-bottom: 10px; font-size: 13px; }
+.btn-largo { width: 100%; justify-content: center; padding: 10px; }
+.login-voltar { display: block; text-align: center; margin-top: 16px; font-size: 13px; }
+.aviso-modo { background: #fcf9e8; border-left: 4px solid #dba617; padding: 10px 16px; margin: 16px 24px 0; font-size: 13px; }
+.adm-usuario { position: absolute; bottom: 0; left: 0; right: 0; padding: 14px 16px; border-top: 1px solid #333; font-size: 12px; color: #a7aaad;
+  display: flex; flex-direction: column; gap: 4px; word-break: break-all; }
+.adm-usuario .modo { font-weight: 600; color: #f0f0f1; }
+.adm-usuario button { background: none; border: 1px solid #50575e; color: #f0f0f1; border-radius: 3px; padding: 4px; cursor: pointer; margin-top: 4px; }
+.adm-usuario button:hover { border-color: #72aee6; color: #72aee6; }
+.enviando { opacity: .5; pointer-events: none; }
+
 /* Menu lateral */
 .adm-menu { position: fixed; inset: 0 auto 0 0; width: 210px; background: var(--menu); color: #f0f0f1; z-index: 20; }
 .adm-marca { display: flex; align-items: center; gap: 10px; padding: 16px; font-weight: 700; font-size: 15px; border-bottom: 1px solid #333; }

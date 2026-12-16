@@ -8,6 +8,18 @@
   <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
+  <!-- Tela de login (modo nuvem) -->
+  <div class="login" id="login" hidden>
+    <form class="login-box" id="formLogin">
+      <div class="adm-marca"><span class="logo-mark">R</span><span class="login-nome">Área do redator</span></div>
+      <label>E-mail <input type="email" id="lEmail" required autocomplete="username"></label>
+      <label>Senha <input type="password" id="lSenha" required autocomplete="current-password"></label>
+      <p class="login-erro" id="lErro"></p>
+      <button class="btn btn-largo" id="lBotao">Entrar</button>
+      <a href="index.html" class="login-voltar">← Voltar ao site</a>
+    </form>
+  </div>
+
   <aside class="adm-menu" id="admMenu">
     <div class="adm-marca"><span class="logo-mark">R</span><span id="admNome">Redação</span></div>
     <nav>
@@ -17,6 +29,11 @@
       <a href="#config" data-tela="config">⚙️ Configurações</a>
       <a href="index.html" target="_blank">🌐 Ver site</a>
     </nav>
+    <div class="adm-usuario">
+      <span class="modo" id="modoBanco"></span>
+      <span id="usuarioEmail"></span>
+      <button id="btnSair" hidden>Sair</button>
+    </div>
   </aside>
 
   <div class="adm-main">
@@ -27,6 +44,11 @@
     </header>
 
     <!-- PAINEL -->
+    <div class="aviso-modo" id="avisoLocal" hidden>
+      <strong>Modo local:</strong> as matérias estão salvas só neste navegador e ninguém mais vê o que você publica.
+      Para colocar o site no ar com banco de dados, siga o guia em <code>supabase/LEIAME.md</code>.
+    </div>
+
     <section class="tela" id="tela-painel">
       <div class="stats" id="stats"></div>
       <div class="cols-2">
@@ -157,6 +179,7 @@
           <button class="btn btn-sec" id="btnExportar">⬇ Exportar backup (.json)</button>
           <label class="btn btn-sec">⬆ Importar backup<input type="file" id="importar" accept=".json" hidden></label>
           <button class="btn btn-perigo" id="btnResetar">Restaurar matérias de exemplo</button>
+          <button class="btn btn-sec" id="btnExemplos" hidden>Adicionar matérias de exemplo</button>
         </div>
       </div>
     </section>
@@ -164,6 +187,8 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="js/config.js"></script>
+  <script src="js/vendor/supabase.js"></script>
   <script src="js/store.js"></script>
   <script src="js/admin.js"></script>
 </body>
