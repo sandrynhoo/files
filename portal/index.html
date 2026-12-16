@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redação Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Barra superior -->
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span id="hoje"></span>
+      <div class="topbar-links">
+        <span id="redes"></span>
+        <a href="admin.html" class="btn-admin">Painel</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cabeçalho -->
+  <header class="header">
+    <div class="container header-inner">
+      <button class="menu-toggle" aria-label="Abrir menu" id="menuToggle">☰</button>
+      <a href="#/" class="logo">
+        <span class="logo-mark">R</span>
+        <span>
+          <strong id="siteNome">Redação Digital</strong>
+          <small id="siteSlogan"></small>
+        </span>
+      </a>
+      <form class="busca" id="formBusca">
+        <input type="search" id="campoBusca" placeholder="Buscar notícias..." aria-label="Buscar">
+        <button type="submit" aria-label="Buscar">🔍</button>
+      </form>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="container"><ul id="menu"></ul></div>
+    </nav>
+  </header>
+
+  <!-- Faixa "Últimas" -->
+  <div class="ticker">
+    <div class="container ticker-inner">
+      <span class="ticker-label">Últimas</span>
+      <div class="ticker-track"><div id="ticker"></div></div>
+    </div>
+  </div>
+
+  <main class="container" id="app"></main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="logo logo-footer"><span class="logo-mark">R</span><strong id="footerNome"></strong></div>
+        <p id="footerSlogan"></p>
+      </div>
+      <div>
+        <h4>Editorias</h4>
+        <ul id="footerCats"></ul>
+      </div>
+      <div>
+        <h4>Institucional</h4>
+        <ul>
+          <li><a href="#/">Início</a></li>
+          <li><a href="admin.html">Área do redator</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom"><div class="container" id="copy"></div></div>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/site.js"></script>
+</body>
+</html>
