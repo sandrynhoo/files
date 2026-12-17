@@ -34,6 +34,7 @@ Depois acesse http://localhost:8000.
   - "Destaque na página inicial"
   - Editoria, imagem destacada (upload ou URL) com legenda, autor e tags
   - Pré-visualização, Ctrl+S para salvar, e colagem do Word ou de outros sites sem a formatação suja
+- **🤖 Pautas IA:** a IA pesquisa as notícias de esporte do dia, sugere pautas e escreve a matéria com as fontes. Um clique publica, ou você abre no editor para revisar. Precisa do banco ligado e da chave do Claude (passo 7 de `supabase/LEIAME.md`)
 - **Configurações:** nome do site, slogan, redes sociais, e backup para exportar e importar as matérias em `.json`
 
 ## Onde ficam as matérias: dois modos

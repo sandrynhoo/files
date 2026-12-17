@@ -63,6 +63,42 @@ O portal é feito só de arquivos estáticos (HTML, CSS e JS), então dá para h
 - **GitHub Pages:** no repositório, vá em Settings, depois Pages, e escolha a branch e a pasta
 - **Vercel** ou **Cloudflare Pages:** importe o repositório e defina a pasta `portal` como raiz
 
+## 7. Ligar o Redator IA (opcional)
+
+O Redator IA fica no painel, em **🤖 Pautas IA**. Ele pesquisa na internet as notícias de esporte do dia (com foco em futebol), sugere pautas e escreve a matéria com as fontes. Com um clique ela vai para o site, ou você abre no editor para revisar antes.
+
+Ele usa o Claude, da Anthropic. A chave do Claude fica guardada **só no Supabase**, nunca no site, então ninguém consegue copiá-la pelo navegador.
+
+**7.1. Pegar a chave do Claude**
+1. Crie uma conta em https://console.anthropic.com
+2. Em **Billing**, coloque créditos (o uso é pago, veja os custos abaixo).
+3. Em **API Keys**, clique em **Create Key** e copie a chave (começa com `sk-ant-`). Ela só aparece uma vez.
+
+**7.2. Guardar a chave no Supabase**
+1. No seu projeto do Supabase, abra **Edge Functions** no menu da esquerda e depois **Secrets**.
+2. Adicione um secret com o nome `ANTHROPIC_API_KEY` e cole a chave como valor. Clique em **Save**.
+
+**7.3. Criar a função**
+1. Ainda em **Edge Functions**, clique em **Deploy a new function** e escolha **Via Editor**.
+2. Dê o nome **`redator-ia`** (exatamente assim).
+3. Apague o código de exemplo, cole todo o conteúdo do arquivo `supabase/functions/redator-ia/index.ts` e clique em **Deploy**.
+
+Quem prefere linha de comando pode usar a CLI do Supabase, de dentro da pasta `portal`:
+
+```bash
+supabase functions deploy redator-ia --project-ref SEU-PROJETO
+```
+
+**7.4. Testar**
+Entre no painel, abra **🤖 Pautas IA** e clique em **Buscar pautas do dia**. A busca leva de 30 segundos a 2 minutos.
+
+**Custos e limites**
+- Cada busca de pautas ou matéria escrita gasta créditos da Anthropic: as pesquisas na web (US$ 10 a cada 1.000) e o texto gerado. Na prática, costuma ficar em alguns centavos de dólar por matéria. Acompanhe em console.anthropic.com, em **Usage**, e defina um limite de gasto em **Limits**.
+- O plano grátis do Supabase dá 500 mil chamadas de função por mês, muito mais do que uma redação usa.
+- A função tem tempo máximo de cerca de 2 minutos e meio. Se der "tempo esgotado", tente de novo ou peça um tema mais específico.
+
+**Responsabilidade:** a IA foi instruída a não inventar fatos, a citar as fontes e a escrever texto próprio, mas ela pode errar. O ideal é sempre revisar antes de publicar, principalmente placares, nomes e números.
+
 ## Como a segurança funciona
 
 | Quem | Pode |

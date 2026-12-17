@@ -170,6 +170,7 @@ const Store = (() => {
       async sessao() { return { user: { email: 'modo local' } }; },
       async entrar() { return true; },
       async sair() {},
+      async ia() { throw new Error('O Redator IA só funciona com o banco de dados (Supabase) ligado.'); },
     };
   }
 
@@ -252,6 +253,19 @@ const Store = (() => {
       async sessao() { return (await sb.auth.getSession()).data.session; },
       async entrar(email, senha) { ok(await sb.auth.signInWithPassword({ email, password: senha })); return true; },
       async sair() { await sb.auth.signOut(); },
+      // Redator IA: chama a Edge Function "redator-ia" (a chave do Claude fica no servidor)
+      async ia(acao, dados = {}) {
+        const { data, error } = await sb.functions.invoke('redator-ia', { body: { acao, ...dados } });
+        if (error) {
+          let msg = error.message;
+          try { const j = await error.context.json(); if (j?.erro) msg = j.erro; } catch {}
+          if (/Failed to send|Failed to fetch|not found|404/i.test(msg))
+            msg = 'A função "redator-ia" não está publicada no Supabase. Veja o passo a passo em supabase/LEIAME.md.';
+          throw new Error(msg);
+        }
+        if (data?.erro) throw new Error(data.erro);
+        return data;
+      },
     };
   }
 

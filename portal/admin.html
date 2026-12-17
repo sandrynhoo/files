@@ -26,6 +26,7 @@
       <a href="#painel" data-tela="painel">📊 Painel</a>
       <a href="#materias" data-tela="materias">📰 Matérias</a>
       <a href="#nova" data-tela="editor">✏️ Nova matéria</a>
+      <a href="#pautas" data-tela="pautas">🤖 Pautas IA</a>
       <a href="#config" data-tela="config">⚙️ Configurações</a>
       <a href="index.html" target="_blank">🌐 Ver site</a>
     </nav>
@@ -160,6 +161,38 @@
     </section>
 
     <!-- CONFIG -->
+    <!-- PAUTAS IA -->
+    <section class="tela" id="tela-pautas">
+      <div class="ia-topo box">
+        <div class="ia-intro">
+          <h3>🤖 Redator IA</h3>
+          <p>A IA pesquisa as notícias de esporte do dia, sugere pautas e escreve a matéria com as fontes. Revise antes de publicar: a responsabilidade pelo que vai ao ar é da redação.</p>
+        </div>
+        <form class="ia-form" id="formPautas">
+          <input id="iaFoco" placeholder="Foco opcional (ex.: Libertadores, Seleção, um clube)">
+          <button class="btn" id="btnPautas">🔎 Buscar pautas do dia</button>
+        </form>
+        <form class="ia-form" id="formTema">
+          <input id="iaTema" placeholder="Ou peça uma matéria sobre um tema específico">
+          <button class="btn btn-sec" id="btnTema">✍️ Escrever sobre este tema</button>
+        </form>
+        <p class="muted ia-status" id="iaStatus"></p>
+      </div>
+      <div id="iaPautas" class="ia-grid"></div>
+    </section>
+
+    <!-- Pré-visualização da matéria gerada -->
+    <div class="ia-modal" id="iaModal" hidden>
+      <div class="ia-modal-box">
+        <button class="ia-fechar" id="iaFechar" aria-label="Fechar">×</button>
+        <div id="iaPrevia"></div>
+        <div class="ia-modal-acoes">
+          <button class="btn btn-sec" id="iaRascunho">Abrir no editor</button>
+          <button class="btn" id="iaPublicar">⚡ Publicar agora</button>
+        </div>
+      </div>
+    </div>
+
     <section class="tela" id="tela-config">
       <form class="box config" id="formConfig">
         <h3>Identidade do site</h3>

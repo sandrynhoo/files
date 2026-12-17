@@ -28,13 +28,13 @@ function linkPublico(m) {
 async function abrirTela() {
   const h = location.hash.replace('#', '') || 'painel';
   const [tela, id] = h.split('/');
-  const mapa = { painel: 'painel', materias: 'materias', nova: 'editor', editar: 'editor', config: 'config' };
+  const mapa = { painel: 'painel', materias: 'materias', nova: 'editor', editar: 'editor', pautas: 'pautas', config: 'config' };
   const alvo = mapa[tela] || 'painel';
   $$('.tela').forEach(t => t.classList.toggle('ativa', t.id === 'tela-' + alvo));
   const menuAtivo = tela === 'editar' ? 'materias' : alvo;
   $$('.adm-menu nav a').forEach(a => a.classList.toggle('ativo', a.dataset.tela === menuAtivo));
   document.body.classList.remove('menu-aberto');
-  const titulos = { painel: 'Painel', materias: 'Matérias', editor: tela === 'editar' ? 'Editar matéria' : 'Nova matéria', config: 'Configurações' };
+  const titulos = { painel: 'Painel', materias: 'Matérias', editor: tela === 'editar' ? 'Editar matéria' : 'Nova matéria', pautas: 'Pautas IA', config: 'Configurações' };
   $('#admTitulo').textContent = titulos[alvo];
 
   try {
@@ -42,6 +42,7 @@ async function abrirTela() {
     if (alvo === 'materias') await carregarTabela();
     if (alvo === 'editor') await carregarEditor(tela === 'editar' ? id : null);
     if (alvo === 'config') await carregarConfig();
+    if (alvo === 'pautas') renderPautas();
   } catch (e) { falha(e); }
 }
 
@@ -350,6 +351,178 @@ $('#eConteudo').addEventListener('paste', (e) => {
   }));
   document.execCommand('insertHTML', false, d.innerHTML);
 });
+
+/* ---------- Pautas IA (Redator IA) ---------- */
+const CHAVE_PAUTAS = 'portal_pautas_ia';
+const diaHoje = () => new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD
+const urlSegura = (u) => /^https?:\/\//i.test(u || '') ? Fmt.esc(u) : '#';
+let iaGerada = null;      // matéria gerada aguardando decisão no modal
+let iaPautaAtual = null;  // índice da pauta de origem
+
+function lerPautas() {
+  try {
+    const d = JSON.parse(localStorage.getItem(CHAVE_PAUTAS) || 'null');
+    return d && d.dia === diaHoje() ? d : { dia: diaHoje(), pautas: [] };
+  } catch { return { dia: diaHoje(), pautas: [] }; }
+}
+const gravarPautas = (d) => localStorage.setItem(CHAVE_PAUTAS, JSON.stringify(d));
+
+function iaOcupado(msg) {
+  $('#iaStatus').textContent = msg || '';
+  $('#iaStatus').classList.toggle('carregando', !!msg);
+  $$('#tela-pautas button').forEach(b => b.disabled = !!msg);
+}
+
+function renderPautas() {
+  if (Store.modo !== 'nuvem') {
+    $('#iaPautas').innerHTML = `<div class="box muted">O Redator IA precisa do banco de dados ligado (modo nuvem). Siga o guia em <code>supabase/LEIAME.md</code>.</div>`;
+    $$('#tela-pautas form button').forEach(b => b.disabled = true);
+    return;
+  }
+  const { pautas } = lerPautas();
+  if (!pautas.length) {
+    $('#iaPautas').innerHTML = `<div class="box muted ia-vazio">Nenhuma pauta hoje ainda. Clique em <strong>Buscar pautas do dia</strong>.</div>`;
+    return;
+  }
+  const rel = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
+  $('#iaPautas').innerHTML = pautas.map((p, i) => {
+    const c = Store.categoria(p.categoria);
+    const feita = p.materiaId ? `<a class="ia-feita" href="#editar/${Fmt.esc(p.materiaId)}">${p.publicada ? '✅ Publicada' : '📝 Rascunho criado'}: abrir</a>` : '';
+    return `<article class="box ia-card">
+      <div class="ia-card-topo"><span class="pill" style="--cor:${c.cor}">${Fmt.esc(c.nome)}</span>
+        <span class="badge ia-rel-${Fmt.esc(p.relevancia)}">Relevância ${rel[p.relevancia] || '—'}</span></div>
+      <h4>${Fmt.esc(p.titulo)}</h4>
+      <p>${Fmt.esc(p.resumo)}</p>
+      ${p.angulo ? `<p class="ia-angulo"><strong>Ângulo:</strong> ${Fmt.esc(p.angulo)}</p>` : ''}
+      ${(p.fontes || []).length ? `<p class="ia-fontes">Fontes: ${p.fontes.slice(0, 5).map(f => `<a href="${urlSegura(f.url)}" target="_blank" rel="noopener">${Fmt.esc(f.titulo || f.url)}</a>`).join(' · ')}</p>` : ''}
+      ${feita}
+      <div class="ia-card-acoes">
+        <button class="btn btn-sec" data-escrever="${i}">✍️ Escrever e revisar</button>
+        <button class="btn" data-publicar="${i}">⚡ Escrever e publicar</button>
+      </div>
+      <p class="muted ia-card-status" id="iaCard${i}"></p>
+    </article>`;
+  }).join('');
+}
+
+$('#formPautas').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  iaOcupado('🔎 Pesquisando as notícias do dia... isso leva de 1 a 2 minutos.');
+  try {
+    const { pautas } = await Store.ia('pautas', { foco: $('#iaFoco').value.trim() });
+    gravarPautas({ dia: diaHoje(), pautas });
+    toast(pautas.length === 1 ? "1 pauta encontrada." : `${pautas.length} pautas encontradas.`);
+  } catch (err) { falha(err); }
+  iaOcupado('');
+  renderPautas();
+});
+
+$('#formTema').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const tema = $('#iaTema').value.trim();
+  if (!tema) { toast('Escreva o tema da matéria.', true); return; }
+  iaOcupado('✍️ Apurando e escrevendo a matéria... isso leva de 1 a 2 minutos.');
+  try {
+    const { materia } = await Store.ia('materia', { tema });
+    iaPautaAtual = null; abrirPrevia(materia);
+  } catch (err) { falha(err); }
+  iaOcupado('');
+});
+
+$('#iaPautas').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-escrever],button[data-publicar]'); if (!b) return;
+  const i = Number(b.dataset.escrever ?? b.dataset.publicar);
+  const direto = 'publicar' in b.dataset;
+  const pauta = lerPautas().pautas[i]; if (!pauta) return;
+  iaOcupado(' ');
+  $('#iaCard' + i).textContent = '✍️ Apurando e escrevendo... (1 a 2 minutos)';
+  try {
+    const { materia } = await Store.ia('materia', { pauta });
+    iaPautaAtual = i;
+    if (direto) {
+      const salvo = await Store.save(montarMateria(materia, 'publicado'));
+      marcarPauta(i, salvo, true);
+      toast('⚡ Matéria publicada!');
+    } else {
+      abrirPrevia(materia);
+    }
+  } catch (err) { falha(err); }
+  iaOcupado('');
+  renderPautas();
+});
+
+// Deixa só tags simples no HTML que veio da IA
+function limparHTMLIA(html) {
+  const ok = new Set(['P', 'H2', 'H3', 'BLOCKQUOTE', 'UL', 'OL', 'LI', 'STRONG', 'EM', 'B', 'I', 'A', 'BR']);
+  const d = document.createElement('div'); d.innerHTML = html || '';
+  [...d.querySelectorAll('*')].reverse().forEach(n => {
+    if (!ok.has(n.tagName)) { n.replaceWith(...n.childNodes); return; }
+    const href = n.tagName === 'A' ? n.getAttribute('href') : null;
+    [...n.attributes].forEach(a => n.removeAttribute(a.name));
+    if (href && /^https?:\/\//i.test(href)) { n.setAttribute('href', href); n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener'); }
+  });
+  return d.innerHTML;
+}
+
+function montarMateria(m, status) {
+  const cat = Store.CATEGORIAS.some(c => c.slug === m.categoria) ? m.categoria : Store.CATEGORIAS[0].slug;
+  const c = Store.categoria(cat);
+  const fontes = (m.fontes || []).filter(f => /^https?:\/\//i.test(f.url || ''));
+  const blocoFontes = fontes.length
+    ? `<p><strong>Fontes:</strong> ${fontes.map(f => `<a href="${Fmt.esc(f.url)}" target="_blank" rel="noopener">${Fmt.esc(f.titulo || f.url)}</a>`).join(', ')}</p>` : '';
+  return {
+    titulo: String(m.titulo || '').trim(),
+    subtitulo: String(m.subtitulo || '').trim(),
+    conteudo: limparHTMLIA(m.conteudo_html) + blocoFontes,
+    categoria: cat,
+    tags: (m.tags || []).map(String).slice(0, 8),
+    autor: 'Redação Hat Trick',
+    status,
+    destaque: false,
+    data: new Date().toISOString(),
+    imagem: Store.capaPadrao(c.nome, c.cor),
+    legenda: '',
+  };
+}
+
+function marcarPauta(i, salvo, publicada) {
+  if (i === null || i === undefined) return;
+  const d = lerPautas(); if (!d.pautas[i]) return;
+  d.pautas[i].materiaId = salvo.id; d.pautas[i].publicada = publicada;
+  gravarPautas(d);
+}
+
+function abrirPrevia(m) {
+  iaGerada = m;
+  const fontes = (m.fontes || []).map(f => `<a href="${urlSegura(f.url)}" target="_blank" rel="noopener">${Fmt.esc(f.titulo || f.url)}</a>`).join(' · ');
+  const c = Store.categoria(m.categoria);
+  $('#iaPrevia').innerHTML = `
+    <span class="pill" style="--cor:${c.cor}">${Fmt.esc(c.nome)}</span>
+    <h2 class="ia-previa-titulo">${Fmt.esc(m.titulo)}</h2>
+    <p class="ia-previa-sub">${Fmt.esc(m.subtitulo)}</p>
+    <div class="area-texto ia-previa-corpo">${limparHTMLIA(m.conteudo_html)}</div>
+    ${fontes ? `<p class="ia-fontes"><strong>Fontes:</strong> ${fontes}</p>` : ''}
+    ${(m.tags || []).length ? `<p class="muted">Tags: ${m.tags.map(Fmt.esc).join(', ')}</p>` : ''}`;
+  $('#iaModal').hidden = false;
+}
+const fecharPrevia = () => { $('#iaModal').hidden = true; iaGerada = null; };
+$('#iaFechar').onclick = fecharPrevia;
+$('#iaModal').addEventListener('click', (e) => { if (e.target.id === 'iaModal') fecharPrevia(); });
+
+async function decidirPrevia(status) {
+  if (!iaGerada) return;
+  const botoes = $$('.ia-modal-acoes button'); botoes.forEach(b => b.disabled = true);
+  try {
+    const salvo = await Store.save(montarMateria(iaGerada, status));
+    marcarPauta(iaPautaAtual, salvo, status === 'publicado');
+    fecharPrevia();
+    if (status === 'publicado') { toast('⚡ Matéria publicada!'); renderPautas(); }
+    else location.hash = 'editar/' + salvo.id;
+  } catch (err) { falha(err); }
+  botoes.forEach(b => b.disabled = false);
+}
+$('#iaPublicar').onclick = () => decidirPrevia('publicado');
+$('#iaRascunho').onclick = () => decidirPrevia('rascunho');
 
 /* ---------- Configurações ---------- */
 const camposCfg = ['nome', 'slogan', 'instagram', 'facebook', 'youtube', 'whatsapp'];
