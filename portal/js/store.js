@@ -260,12 +260,26 @@ const Store = (() => {
     if (/Invalid login/i.test(msg)) return new Error('E-mail ou senha incorretos.');
     if (/row-level security|permission denied|not authorized|Unauthorized/i.test(msg))
       return new Error('Sem permissão. Seu e-mail precisa estar cadastrado na tabela "editores".');
-    if (/Failed to fetch|NetworkError/i.test(msg)) return new Error('Sem conexão com o banco de dados.');
+    if (/Failed to fetch|NetworkError/i.test(msg)) return new Error('Sem conexão com o banco de dados. Confira a Project URL em js/config.js.');
+    if (/Invalid path specified/i.test(msg)) return new Error('Endereço do Supabase inválido. Em js/config.js, a Project URL deve ser só https://xxxxx.supabase.co');
+    if (/Invalid API key|No API key/i.test(msg)) return new Error('Chave do Supabase inválida. Em js/config.js, use a chave anon public (ou publishable).');
+    if (/Email not confirmed/i.test(msg)) return new Error('E-mail não confirmado. No Supabase, crie o usuário marcando "Auto Confirm User".');
     return new Error(msg);
   }
 
   /* ---------- Escolha do modo ---------- */
-  const conf = window.PORTAL_CONFIG || {};
+  // Aceita a URL do projeto colada em vários formatos e deixa só "https://<projeto>.supabase.co"
+  function normalizarUrl(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    const painel = u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);   // link do painel
+    if (painel) return `https://${painel[1]}.supabase.co`;
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    try { return new URL(u).origin; } catch { return u; }          // remove /rest/v1/ e afins
+  }
+  const conf = { ...(window.PORTAL_CONFIG || {}) };
+  conf.supabaseUrl = normalizarUrl(conf.supabaseUrl);
+  conf.supabaseAnonKey = String(conf.supabaseAnonKey || '').trim();
   let modo = 'local', api;
   if (conf.supabaseUrl && conf.supabaseAnonKey) {
     if (window.supabase?.createClient) {
