@@ -12,6 +12,6 @@
    arquivo. NUNCA coloque aqui a "service_role key".
    ========================================================== */
 window.PORTAL_CONFIG = {
-  supabaseUrl: 'https://gkoqxsbzlwnfwsepbkuf.supabase.co/rest/v1/',      // ex.: 'https://abcdefgh.supabase.co'
+  supabaseUrl: 'https://gkoqxsbzlwnfwsepbkuf.supabase.co',      // ex.: 'https://abcdefgh.supabase.co'
   supabaseAnonKey: 'sb_publishable_8QTf4Ydg3F0WrIlVFM7u0w_h6b_f_TO',  // ex.: 'eyJhbGciOiJIUzI1NiIsInR5cCI6...'
 };
