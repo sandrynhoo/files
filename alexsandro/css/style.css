@@ -42,7 +42,7 @@ img { display: block; max-width: 100%; }
   background: rgba(14, 15, 19, .6); border: 1px solid var(--borda); backdrop-filter: blur(14px);
 }
 .marca {
-  font-family: var(--titulo); font-weight: 900; font-style: italic; font-size: 22px; letter-spacing: 1px;
+  font-family: var(--titulo); font-weight: 900; font-style: italic; font-size: 20px; letter-spacing: .5px; text-transform: uppercase;
   background: linear-gradient(90deg, var(--verde), var(--laranja), var(--azul));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
@@ -56,7 +56,7 @@ main { overflow: hidden; }
 
 /* ---------- Hero ---------- */
 .hero {
-  min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 88svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; padding: 110px 20px 70px; position: relative;
 }
 .foto { position: relative; width: 150px; height: 150px; margin-bottom: 30px; animation: surgir .9s both; }
@@ -78,13 +78,13 @@ main { overflow: hidden; }
 @keyframes girar { to { transform: rotate(360deg); } }
 
 .nome {
-  display: flex; flex-direction: column; align-items: center;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .22em;
   font-family: var(--titulo); font-weight: 900; text-transform: uppercase;
-  font-size: clamp(64px, 14vw, 168px); line-height: .82; letter-spacing: -1px;
+  font-size: clamp(42px, 7vw, 84px); line-height: .95; letter-spacing: 0;
 }
 .nome span { animation: surgir .9s .15s both; }
 .nome .nome-contorno {
-  color: transparent; -webkit-text-stroke: 2px var(--texto); font-style: italic; animation-delay: .3s;
+  color: transparent; -webkit-text-stroke: 1.5px var(--texto); font-style: italic; animation-delay: .3s;
 }
 .titulo {
   margin-top: 22px; font-size: clamp(15px, 2.2vw, 19px); font-weight: 500;
@@ -108,26 +108,8 @@ main { overflow: hidden; }
 @keyframes pular { 50% { transform: translateY(4px); } }
 @keyframes surgir { from { opacity: 0; transform: translateY(24px); } }
 
-/* ---------- Faixa animada ---------- */
-.faixa {
-  display: flex; overflow: hidden; transform: rotate(-2.5deg); margin: 0 -40px;
-  background: #f2f3f5; color: #0b0c0f; padding: 14px 0; box-shadow: 0 20px 60px rgba(0,0,0,.4);
-}
-.faixa-trilho { display: flex; flex: none; animation: rolar 30s linear infinite; }
-.faixa-trilho > div { display: flex; flex: none; align-items: center; }
-.faixa span {
-  font-family: var(--titulo); font-weight: 900; font-style: italic; text-transform: uppercase;
-  font-size: 30px; line-height: 1; padding: 0 22px;
-}
-.faixa b { color: var(--cor, #0b0c0f); font-size: 18px; }
-.faixa span + b { color: inherit; }
-.faixa-trilho > div > span:nth-of-type(3n+1) + b { color: var(--verde); }
-.faixa-trilho > div > span:nth-of-type(3n+2) + b { color: var(--laranja); }
-.faixa-trilho > div > span:nth-of-type(3n) + b { color: var(--azul); }
-@keyframes rolar { to { transform: translateX(-50%); } }
-
 /* ---------- Mídias Sociais ---------- */
-.midias { max-width: 1120px; margin: 0 auto; padding: 120px 20px 90px; }
+.midias { max-width: 1120px; margin: 0 auto; padding: 40px 20px 90px; }
 .midias-cabeca { text-align: center; margin-bottom: 54px; }
 .rotulo {
   display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase;
@@ -201,11 +183,6 @@ a.rede:hover .rede-seta { color: var(--cor); transform: translate(3px, -3px); }
 
 /* ---------- Rodapé ---------- */
 .rodape { text-align: center; padding: 30px 20px 50px; color: var(--suave); font-size: 13px; }
-.rodape-marca {
-  display: block; margin-bottom: 8px; font-family: var(--titulo); font-weight: 900; font-style: italic; font-size: 40px;
-  background: linear-gradient(90deg, var(--verde), var(--laranja), var(--azul));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
 
 /* ---------- Celular ---------- */
 @media (max-width: 900px) {
@@ -214,10 +191,9 @@ a.rede:hover .rede-seta { color: var(--cor); transform: translate(3px, -3px); }
 @media (max-width: 560px) {
   .hero { padding-top: 100px; }
   .foto { width: 124px; height: 124px; }
-  .nome .nome-contorno { -webkit-text-stroke-width: 1.5px; }
+  .nome .nome-contorno { -webkit-text-stroke-width: 1.2px; }
   .titulo { letter-spacing: .25em; }
-  .faixa span { font-size: 24px; padding: 0 16px; }
-  .midias { padding-top: 90px; }
+  .midias { padding-top: 30px; }
   .canal h3 { font-size: 50px; }
   .canal-fantasma { font-size: 120px; }
 }

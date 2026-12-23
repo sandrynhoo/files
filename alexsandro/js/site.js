@@ -39,8 +39,7 @@
     ? `<span>${esc(partes.slice(0, -1).join(' '))}</span><span class="nome-contorno">${esc(partes.at(-1))}</span>`
     : `<span>${esc(nome)}</span>`;
   $('titulo').textContent = S.titulo || '';
-  $('marca').textContent = iniciais;
-  $('rodapeMarca').textContent = iniciais;
+  $('marca').textContent = nome;
   $('rodapeNome').textContent = nome;
   $('ano').textContent = new Date().getFullYear();
   $('foto').innerHTML = S.foto
@@ -48,10 +47,6 @@
     : `<span>${esc(iniciais)}</span>`;
 
   const canais = S.canais || [];
-
-  // Faixa animada com os nomes dos canais
-  const bloco = canais.map((c) => `<span style="--cor:${esc(c.cor)}">${esc(c.nome)}</span><b>✦</b>`).join('');
-  $('faixa').innerHTML = `<div>${bloco.repeat(4)}</div><div>${bloco.repeat(4)}</div>`;
 
   // Cartões
   $('listaCanais').innerHTML = canais.map((c, i) => {
