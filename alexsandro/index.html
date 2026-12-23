@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alexsandro Filho</title>
+  <meta name="description" content="Jornalista e criador de conteúdo sobre esporte, tecnologia e fitness. Todos os meus canais, cursos e contato.">
+  <meta property="og:title" content="Alexsandro Filho">
+  <meta property="og:description" content="Esporte, tecnologia e fitness. Todos os meus canais em um só lugar.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0d0e11">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230d0e11'/><text x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial Black,Arial' font-weight='900' font-size='28' fill='white'>AF</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="fundo" aria-hidden="true"></div>
+
+  <header class="topo">
+    <a class="marca" href="#">AF</a>
+    <nav>
+      <a href="#canais">Canais</a>
+      <a href="#produtos">Cursos</a>
+      <a href="#contato">Trabalhe comigo</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="foto" id="foto"></div>
+      <h1 id="nome"></h1>
+      <p class="titulo" id="titulo"></p>
+      <p class="bio" id="bio"></p>
+      <div class="hero-acoes">
+        <a class="botao botao-cheio" href="#canais">Ver meus canais</a>
+        <a class="botao" href="#contato">Trabalhe comigo</a>
+      </div>
+    </section>
+
+    <section class="secao" id="canais">
+      <h2>Meus canais</h2>
+      <p class="secao-sub">Três perfis, um em cada assunto. Siga o que combina com você.</p>
+      <div class="canais" id="listaCanais"></div>
+    </section>
+
+    <section class="secao" id="produtos">
+      <h2>Cursos e produtos</h2>
+      <p class="secao-sub">Novidades chegando. Fique de olho nos meus perfis.</p>
+      <div class="produtos" id="listaProdutos"></div>
+    </section>
+
+    <section class="secao" id="contato">
+      <div class="contato">
+        <div>
+          <h2>Trabalhe comigo</h2>
+          <p class="secao-sub">Marcas, parcerias e projetos: vamos conversar.</p>
+          <ul class="servicos" id="listaServicos"></ul>
+        </div>
+        <div class="contato-botoes" id="contatoBotoes"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>© <span id="ano"></span> <span id="rodapeNome"></span></p>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/site.js"></script>
+</body>
+</html>
