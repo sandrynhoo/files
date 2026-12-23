@@ -1,17 +1,15 @@
 # Site pessoal: Alexsandro Filho
 
-Página de apresentação com os três canais (Esporte, Tecnologia e Fitness), cada um com Instagram, TikTok e YouTube. Também tem espaço para cursos e produtos e uma área "Trabalhe comigo". É feito só em HTML, CSS e JavaScript: não precisa de banco de dados.
+Página com o seu nome e as suas mídias sociais: **Esportes**, **IRL** e **Tech**, cada um com Instagram, TikTok e YouTube. É feito só em HTML, CSS e JavaScript: não precisa de banco de dados.
 
 ## Como editar
 
 Tudo o que aparece no site fica em **`js/config.js`**:
 
-- **Nome, título e bio**
+- **Nome e título** (o título aparece em minúsculas embaixo do nome)
 - **Foto:** coloque o arquivo na pasta `img/` (por exemplo `img/foto.jpg`) e escreva `foto: 'img/foto.jpg'`. Sem foto, aparecem as iniciais.
 - **Perfis:** em cada canal, preencha `instagram`, `tiktok` e `youtube`. Pode ser só o `@perfil` ou o link completo. O que ficar vazio aparece como "em breve".
-- **Contato:** `email` e `whatsapp` (com DDI e DDD, ex.: `5581999999999`).
-- **Cursos e produtos:** quando um produto tiver página de venda, coloque o link em `link` e aparece o botão "Quero conhecer".
-- **Serviços:** a lista de "Trabalhe comigo".
+- **Canais:** a ordem da lista é a ordem do site. Dá para trocar nome, descrição e cor de cada um.
 
 ## Colocar no ar com o domínio alexsandrofilho.com
 

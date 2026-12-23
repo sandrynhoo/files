@@ -7,48 +7,28 @@
    ========================================================= */
 window.SITE = {
   nome: 'Alexsandro Filho',
-  titulo: 'Jornalista e criador de conteúdo',
-  bio: 'Falo de esporte, tecnologia e vida fitness, com informação e bom humor. Aqui estão todos os meus canais e, em breve, meus cursos e produtos.',
+  titulo: 'criador de conteúdo',
   foto: '',            // ex.: 'img/foto.jpg'
 
-  // Contato (aparece em "Trabalhe comigo")
-  email: '',           // ex.: 'contato@alexsandrofilho.com'
-  whatsapp: '',        // só números com DDI e DDD, ex.: '5581999999999'
-
-  // Os três perfis. O primeiro é o principal.
+  // Os perfis, na ordem em que aparecem
   canais: [
     {
-      nome: 'Esporte',
-      principal: true,
-      descricao: 'Futebol com informação, opinião e humor.',
-      cor: '#1fa35b',
+      nome: 'Esportes',
+      descricao: 'Futebol com informação, opinião e muito humor.',
+      cor: '#22c56e',
       instagram: '', tiktok: '', youtube: '',
     },
     {
-      nome: 'Tecnologia',
-      descricao: 'Inteligência artificial e ferramentas para trabalhar melhor.',
-      cor: '#5b7cfa',
+      nome: 'IRL',
+      descricao: 'Vida real: rotina, treino, bastidores e o dia a dia sem filtro.',
+      cor: '#ff7a3d',
       instagram: '', tiktok: '', youtube: '',
     },
     {
-      nome: 'Fitness',
-      descricao: 'Treino, alimentação e rotina, sem enrolação.',
-      cor: '#f07a3a',
+      nome: 'Tech',
+      descricao: 'Inteligência artificial e tecnologia para facilitar a vida.',
+      cor: '#6b8cff',
       instagram: '', tiktok: '', youtube: '',
     },
-  ],
-
-  // Cursos e produtos. Sem link = aparece "Em breve".
-  produtos: [
-    { nome: 'Curso de IA', descricao: 'Aprenda a usar inteligência artificial no dia a dia e no trabalho, do zero.', link: '', cor: '#5b7cfa' },
-    { nome: 'Fitness', descricao: 'Conteúdos e materiais para treinar e se cuidar melhor.', link: '', cor: '#f07a3a' },
-  ],
-
-  // Serviços oferecidos (aparecem em "Trabalhe comigo")
-  servicos: [
-    'Publicidade e parcerias com marcas',
-    'Cobertura e conteúdo esportivo',
-    'Criação de conteúdo para redes sociais',
-    'Palestras e aulas sobre IA',
   ],
 };
