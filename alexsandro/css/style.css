@@ -1,11 +1,11 @@
 :root {
-  --bg: #08090b;
-  --card: rgba(22, 24, 29, .72);
-  --borda: rgba(255, 255, 255, .08);
+  --bg: #050a17;
+  --card: rgba(12, 22, 44, .62);
+  --borda: rgba(120, 160, 255, .12);
   --texto: #f2f3f5;
-  --suave: #8d94a0;
+  --suave: #8b9bbd;
   --titulo: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --verde: #22c56e; --laranja: #ff7a3d; --azul: #6b8cff;
+  --c1: #2f6bff; --c2: #5fa8ff; --c3: #16337f;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
@@ -24,9 +24,9 @@ img { display: block; max-width: 100%; }
   position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%;
   filter: blur(90px); opacity: .22; animation: flutuar 22s ease-in-out infinite alternate;
 }
-.fundo i:nth-child(1) { background: var(--verde); left: -14vmax; top: -16vmax; }
-.fundo i:nth-child(2) { background: var(--laranja); right: -16vmax; top: 30vh; animation-delay: -7s; opacity: .16; }
-.fundo i:nth-child(3) { background: var(--azul); left: 20vw; bottom: -22vmax; animation-delay: -14s; }
+.fundo i:nth-child(1) { background: var(--c3); left: -14vmax; top: -16vmax; opacity: .5; }
+.fundo i:nth-child(2) { background: var(--c1); right: -18vmax; top: 30vh; animation-delay: -7s; opacity: .14; }
+.fundo i:nth-child(3) { background: var(--c3); left: 20vw; bottom: -22vmax; animation-delay: -14s; opacity: .4; }
 @keyframes flutuar { to { transform: translate(6vmax, 5vmax) scale(1.12); } }
 .grao {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
@@ -39,18 +39,17 @@ img { display: block; max-width: 100%; }
   width: min(1080px, calc(100% - 32px));
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px 10px 16px; border-radius: 999px;
-  background: rgba(14, 15, 19, .6); border: 1px solid var(--borda); backdrop-filter: blur(14px);
+  background: rgba(8, 16, 34, .6); border: 1px solid var(--borda); backdrop-filter: blur(14px);
 }
 .marca {
   font-family: var(--titulo); font-weight: 900; font-style: italic; font-size: 20px; letter-spacing: .5px; text-transform: uppercase;
-  background: linear-gradient(90deg, var(--verde), var(--laranja), var(--azul));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+  color: var(--texto);
 }
 .topo-link {
   font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 999px;
-  background: rgba(255,255,255,.06); border: 1px solid var(--borda); transition: background .2s;
+  background: rgba(47,107,255,.12); border: 1px solid var(--borda); transition: background .2s;
 }
-.topo-link:hover { background: rgba(255,255,255,.12); }
+.topo-link:hover { background: rgba(47,107,255,.25); }
 
 main { overflow: hidden; }
 
@@ -62,13 +61,13 @@ main { overflow: hidden; }
 .foto { position: relative; width: 150px; height: 150px; margin-bottom: 30px; animation: surgir .9s both; }
 .foto-anel {
   position: absolute; inset: 0; border-radius: 50%;
-  background: conic-gradient(from 0deg, var(--verde), var(--laranja), var(--azul), var(--verde));
+  background: conic-gradient(from 0deg, var(--c1), var(--c2), var(--c3), var(--c1));
   animation: girar 8s linear infinite;
 }
 .foto-anel::after { content: ''; position: absolute; inset: -14px; border-radius: 50%; background: inherit; filter: blur(22px); opacity: .45; }
 .foto-img {
   position: absolute; inset: 5px; border-radius: 50%; overflow: hidden; z-index: 1;
-  background: #121419; border: 4px solid var(--bg);
+  background: #0b1630; border: 4px solid var(--bg);
 }
 .foto-img img { width: 100%; height: 100%; object-fit: cover; }
 .foto-img span {
@@ -94,13 +93,13 @@ main { overflow: hidden; }
 .botao {
   margin-top: 40px; display: inline-flex; align-items: center; gap: 10px;
   padding: 16px 30px; border-radius: 999px; font-weight: 600; font-size: 16px;
-  background: var(--texto); color: #0b0c0f; position: relative; isolation: isolate;
+  background: linear-gradient(135deg, var(--c1), #1e4fd6); color: #fff; position: relative; isolation: isolate;
   transition: transform .2s; animation: surgir .9s .6s both;
 }
 .botao::before {
   content: ''; position: absolute; inset: -3px; border-radius: inherit; z-index: -1;
-  background: linear-gradient(90deg, var(--verde), var(--laranja), var(--azul), var(--verde));
-  background-size: 300% 100%; animation: correr 6s linear infinite; filter: blur(10px); opacity: .7;
+  background: linear-gradient(90deg, var(--c1), var(--c2), var(--c1));
+  background-size: 300% 100%; animation: correr 6s linear infinite; filter: blur(14px); opacity: .55;
 }
 .botao span { display: inline-block; animation: pular 1.8s ease-in-out infinite; }
 .botao:hover { transform: translateY(-3px) scale(1.02); }
@@ -158,12 +157,12 @@ main { overflow: hidden; }
   font-family: var(--titulo); font-weight: 900; font-style: italic; text-transform: uppercase;
   font-size: 58px; line-height: .9; letter-spacing: -.5px;
 }
-.canal > p { color: #c3c8d0; margin: 14px 0 26px; flex: 1; font-size: 15px; }
+.canal > p { color: #b9c5de; margin: 14px 0 26px; flex: 1; font-size: 15px; }
 
 .redes { display: grid; gap: 10px; }
 .rede {
   display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 12px;
-  border-radius: 16px; background: rgba(24,26,32,.92); border: 1px solid var(--borda);
+  border-radius: 16px; background: rgba(10,20,42,.92); border: 1px solid var(--borda);
   transition: background .25s, border-color .25s, transform .25s;
 }
 .rede-icone {
@@ -176,9 +175,9 @@ main { overflow: hidden; }
 .rede-texto small { font-size: 12.5px; color: var(--suave); }
 .rede-seta { font-size: 18px; color: var(--suave); transition: transform .25s, color .25s; }
 a.rede:hover { background: color-mix(in srgb, var(--cor) 12%, transparent); border-color: color-mix(in srgb, var(--cor) 50%, transparent); transform: translateX(4px); }
-a.rede:hover .rede-icone { background: var(--cor); color: #0b0c0f; }
+a.rede:hover .rede-icone { background: var(--cor); color: #fff; }
 a.rede:hover .rede-seta { color: var(--cor); transform: translate(3px, -3px); }
-.rede-off { opacity: .45; }
+.rede-off > * { opacity: .45; }
 .rede-off .rede-seta { display: none; }
 
 /* ---------- Rodapé ---------- */

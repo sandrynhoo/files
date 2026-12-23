@@ -15,19 +15,19 @@ window.SITE = {
     {
       nome: 'Esportes',
       descricao: 'Futebol com informação, opinião e muito humor.',
-      cor: '#22c56e',
+      cor: '#2f6bff',
       instagram: '', tiktok: '', youtube: '',
     },
     {
       nome: 'IRL',
       descricao: 'Vida real: rotina, treino, bastidores e o dia a dia sem filtro.',
-      cor: '#ff7a3d',
+      cor: '#4d8dff',
       instagram: '', tiktok: '', youtube: '',
     },
     {
       nome: 'Tech',
       descricao: 'Inteligência artificial e tecnologia para facilitar a vida.',
-      cor: '#6b8cff',
+      cor: '#6fb1ff',
       instagram: '', tiktok: '', youtube: '',
     },
   ],
