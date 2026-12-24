@@ -8,6 +8,7 @@
 window.SITE = {
   nome: 'Alexsandro Filho',
   titulo: 'digital creator',
+  rodape: 'ASTROTURFING',   // texto depois do nome no rodapé (vazio = não aparece)
   foto: 'img/foto.jpg',
 
   // Os perfis, na ordem em que aparecem

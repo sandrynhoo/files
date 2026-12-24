@@ -239,6 +239,8 @@ a.rede:hover .rede-seta { color: var(--cor); transform: translate(3px, -3px); }
 
 /* ---------- Rodapé ---------- */
 .rodape { text-align: center; padding: 30px 20px 50px; color: var(--suave); font-size: 13px; }
+.rodape-ponto { color: var(--c2); margin: 0 4px; }
+#rodapeExtra { letter-spacing: .12em; }
 
 /* ---------- Celular ---------- */
 @media (max-width: 900px) {

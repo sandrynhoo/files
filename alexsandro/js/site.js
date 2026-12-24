@@ -41,6 +41,7 @@
   $('titulo').textContent = S.titulo || '';
   $('marca').textContent = iniciais;
   $('rodapeNome').textContent = nome;
+  if (S.rodape) $('rodapeExtra').innerHTML = ` <span class="rodape-ponto">•</span> ${esc(S.rodape)}`;
   $('ano').textContent = new Date().getFullYear();
   $('foto').innerHTML = S.foto
     ? `<img src="${esc(S.foto)}" alt="Foto de ${esc(nome)}">`
