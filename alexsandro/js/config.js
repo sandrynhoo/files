@@ -7,7 +7,7 @@
    ========================================================= */
 window.SITE = {
   nome: 'Alexsandro Filho',
-  titulo: 'criador de conteúdo',
+  titulo: 'digital creator',
   foto: 'img/foto.jpg',
 
   // Os perfis, na ordem em que aparecem
