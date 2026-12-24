@@ -16,7 +16,7 @@ window.SITE = {
       nome: 'Esportes',
       descricao: 'Futebol com informação, opinião e muito humor.',
       cor: '#2f6bff',
-      instagram: '', tiktok: '', youtube: '',
+      instagram: '@oalexsandrofilho', tiktok: '@alexsandro_filho', youtube: '@alexsandrofilho',
     },
     {
       nome: 'IRL',
