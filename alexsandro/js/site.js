@@ -39,7 +39,7 @@
     ? `<span>${esc(partes.slice(0, -1).join(' '))}</span><span class="nome-contorno">${esc(partes.at(-1))}</span>`
     : `<span>${esc(nome)}</span>`;
   $('titulo').textContent = S.titulo || '';
-  $('marca').textContent = nome;
+  $('marca').textContent = iniciais;
   $('rodapeNome').textContent = nome;
   $('ano').textContent = new Date().getFullYear();
   $('foto').innerHTML = S.foto
