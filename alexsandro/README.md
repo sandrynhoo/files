@@ -9,7 +9,7 @@ Tudo o que aparece no site fica em **`js/config.js`**:
 - **Nome e título** (o título aparece em minúsculas embaixo do nome)
 - **Foto:** coloque o arquivo na pasta `img/` (por exemplo `img/foto.jpg`) e escreva `foto: 'img/foto.jpg'`. Sem foto, aparecem as iniciais.
 - **Perfis:** em cada canal, preencha `instagram`, `tiktok` e `youtube`. Pode ser só o `@perfil` ou o link completo. O que ficar vazio aparece como "em breve".
-- **Canais:** a ordem da lista é a ordem do site. Dá para trocar nome, descrição e cor de cada um.
+- **Canais:** a ordem da lista é a ordem do site. Dá para trocar o nome e a cor de cada um.
 
 ## Colocar no ar com o domínio alexsandrofilho.com
 

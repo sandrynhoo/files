@@ -158,6 +158,7 @@ main { overflow: hidden; }
   font-size: 58px; line-height: .9; letter-spacing: -.5px;
 }
 .canal > p { color: #b9c5de; margin: 14px 0 26px; flex: 1; font-size: 15px; }
+.canal-cabeca + .redes { margin-top: 24px; }
 
 .redes { display: grid; gap: 10px; }
 .rede {

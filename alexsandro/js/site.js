@@ -65,7 +65,7 @@
         <span class="canal-num">${String(i + 1).padStart(2, '0')}</span>
         <h3>${esc(c.nome)}</h3>
       </div>
-      <p>${esc(c.descricao)}</p>
+      ${c.descricao ? `<p>${esc(c.descricao)}</p>` : ''}
       <div class="redes">${botoes}</div>
     </article>`;
   }).join('');

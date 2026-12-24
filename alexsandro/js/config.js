@@ -14,19 +14,16 @@ window.SITE = {
   canais: [
     {
       nome: 'Esportes',
-      descricao: 'Futebol com informação, opinião e muito humor.',
       cor: '#2f6bff',
       instagram: '@oalexsandrofilho', tiktok: '@alexsandro_filho', youtube: '@alexsandrofilho',
     },
     {
       nome: 'IRL',
-      descricao: 'Vida real: rotina, treino, bastidores e o dia a dia sem filtro.',
       cor: '#4d8dff',
       instagram: '', tiktok: '', youtube: '',
     },
     {
       nome: 'Tech',
-      descricao: 'Inteligência artificial e tecnologia para facilitar a vida.',
       cor: '#6fb1ff',
       instagram: '', tiktok: '', youtube: '',
     },
