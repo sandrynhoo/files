@@ -4,7 +4,7 @@
   --borda: rgba(120, 160, 255, .12);
   --texto: #f2f3f5;
   --suave: #8b9bbd;
-  --titulo: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --titulo: 'Sora', 'Inter', sans-serif;
   --c1: #2f6bff; --c2: #5fa8ff; --c3: #16337f;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -42,7 +42,7 @@ img { display: block; max-width: 100%; }
   background: rgba(8, 16, 34, .6); border: 1px solid var(--borda); backdrop-filter: blur(14px);
 }
 .marca {
-  font-family: var(--titulo); font-weight: 900; font-style: italic; font-size: 20px; letter-spacing: .5px; text-transform: uppercase;
+  font-family: var(--titulo); font-weight: 800; font-size: 15px; letter-spacing: -.01em; text-transform: uppercase;
   color: var(--texto);
 }
 .topo-link {
@@ -72,18 +72,18 @@ main { overflow: hidden; }
 .foto-img img { width: 100%; height: 100%; object-fit: cover; }
 .foto-img span {
   display: grid; place-items: center; width: 100%; height: 100%;
-  font-family: var(--titulo); font-weight: 900; font-style: italic; font-size: 54px;
+  font-family: var(--titulo); font-weight: 800; font-size: 40px;
 }
 @keyframes girar { to { transform: rotate(360deg); } }
 
 .nome {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .22em;
-  font-family: var(--titulo); font-weight: 900; text-transform: uppercase;
-  font-size: clamp(42px, 7vw, 84px); line-height: .95; letter-spacing: 0;
+  font-family: var(--titulo); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(28px, 5.4vw, 64px); line-height: 1.05; letter-spacing: -.02em;
 }
 .nome span { animation: surgir .9s .15s both; }
 .nome .nome-contorno {
-  color: transparent; -webkit-text-stroke: 1.5px var(--texto); font-style: italic; animation-delay: .3s;
+  background: linear-gradient(90deg, var(--c2), var(--c1)); -webkit-background-clip: text; background-clip: text; color: transparent; animation-delay: .3s;
 }
 .titulo {
   margin-top: 22px; font-size: clamp(15px, 2.2vw, 19px); font-weight: 500;
@@ -115,8 +115,8 @@ main { overflow: hidden; }
   color: var(--suave); padding: 6px 14px; border: 1px solid var(--borda); border-radius: 999px;
 }
 .midias h2 {
-  margin-top: 16px; font-family: var(--titulo); font-weight: 900; text-transform: uppercase;
-  font-size: clamp(48px, 8vw, 96px); line-height: .9;
+  margin-top: 16px; font-family: var(--titulo); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(30px, 5.4vw, 60px); line-height: 1.05; letter-spacing: -.02em;
 }
 
 .canais { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
@@ -146,16 +146,16 @@ main { overflow: hidden; }
 
 .canal-fantasma {
   position: absolute; right: -10px; bottom: -28px; z-index: -1; pointer-events: none;
-  font-family: var(--titulo); font-weight: 900; font-style: italic; text-transform: uppercase;
-  font-size: 150px; line-height: 1; color: transparent;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--cor) 22%, transparent);
+  font-family: var(--titulo); font-weight: 800; text-transform: uppercase;
+  font-size: 104px; line-height: 1; letter-spacing: -.03em;
+  color: color-mix(in srgb, var(--cor) 7%, transparent);
   white-space: nowrap;
 }
 .canal-cabeca { display: flex; align-items: baseline; gap: 14px; }
-.canal-num { font-family: var(--titulo); font-weight: 700; font-size: 18px; color: var(--cor); letter-spacing: 1px; }
+.canal-num { font-family: var(--titulo); font-weight: 700; font-size: 15px; color: var(--cor); letter-spacing: 1px; }
 .canal h3 {
-  font-family: var(--titulo); font-weight: 900; font-style: italic; text-transform: uppercase;
-  font-size: 58px; line-height: .9; letter-spacing: -.5px;
+  font-family: var(--titulo); font-weight: 800; text-transform: uppercase;
+  font-size: 38px; line-height: 1; letter-spacing: -.02em;
 }
 .canal > p { color: #b9c5de; margin: 14px 0 26px; flex: 1; font-size: 15px; }
 .canal-cabeca + .redes { margin-top: 24px; }
@@ -191,11 +191,10 @@ a.rede:hover .rede-seta { color: var(--cor); transform: translate(3px, -3px); }
 @media (max-width: 560px) {
   .hero { padding-top: 100px; }
   .foto { width: 124px; height: 124px; }
-  .nome .nome-contorno { -webkit-text-stroke-width: 1.2px; }
   .titulo { letter-spacing: .25em; }
   .midias { padding-top: 30px; }
-  .canal h3 { font-size: 50px; }
-  .canal-fantasma { font-size: 120px; }
+  .canal h3 { font-size: 34px; }
+  .canal-fantasma { font-size: 88px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
