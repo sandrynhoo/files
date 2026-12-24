@@ -8,7 +8,7 @@
 window.SITE = {
   nome: 'Alexsandro Filho',
   titulo: 'criador de conteúdo',
-  foto: '',            // ex.: 'img/foto.jpg'
+  foto: 'img/foto.jpg',
 
   // Os perfis, na ordem em que aparecem
   canais: [
