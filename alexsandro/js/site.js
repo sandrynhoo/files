@@ -70,13 +70,25 @@
     </article>`;
   }).join('');
 
+  // Sobre
+  const sobre = S.sobre || [];
+  if (sobre.length) {
+    $('sobreTexto').innerHTML = sobre.map((t) => `<p>${esc(t)}</p>`).join('');
+    $('destaques').innerHTML = (S.destaques || []).map((d) =>
+      `<div class="destaque"><strong>${esc(d.valor)}</strong><span>${esc(d.rotulo)}</span></div>`).join('');
+  } else {
+    $('sobre').remove();
+    document.querySelector('a[href="#sobre"]')?.remove();
+  }
+
   // Cartões aparecem ao rolar
   const cards = document.querySelectorAll('.canal');
+  const blocos = document.querySelectorAll('.canal, .sobre');
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const io = new IntersectionObserver((itens) => itens.forEach((it) => {
       if (it.isIntersecting) { it.target.classList.add('visivel'); io.unobserve(it.target); }
     }), { threshold: 0.15 });
-    cards.forEach((c) => { c.classList.add('animar'); io.observe(c); });
+    blocos.forEach((c) => { c.classList.add('animar'); io.observe(c); });
   }
 
   // Brilho que segue o mouse nos cartões

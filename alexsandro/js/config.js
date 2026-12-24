@@ -28,4 +28,19 @@ window.SITE = {
       instagram: '', tiktok: '', youtube: '',
     },
   ],
+
+  // Seção "Sobre" no fim da página. Cada item da lista é um parágrafo.
+  sobre: [
+    'Alexsandro Malheiros Coutinho Filho nasceu em 2003, em Manaus, capital do Amazonas. É formado como técnico em Informática pelo Instituto Federal do Amazonas (IFAM), em 2020, e graduado em Jornalismo, em 2024.',
+    'Sua trajetória na produção de conteúdo digital começou em 2022, com foco no universo esportivo. Desde então, vem desenvolvendo sua presença na internet por meio de vídeos e conteúdos voltados ao esporte. Em 2027, expandiu sua atuação para novos segmentos, incluindo tecnologia, inteligência artificial e lifestyle.',
+    'Alexsandro busca explorar novas formas de produzir conteúdo e compartilhar informações, além de desenvolver projetos nas diferentes áreas em que atua.',
+  ],
+
+  // Destaques que aparecem ao lado do texto "Sobre"
+  destaques: [
+    { valor: 'Manaus', rotulo: 'Amazonas' },
+    { valor: 'Jornalismo', rotulo: 'Graduado em 2024' },
+    { valor: 'Informática', rotulo: 'Técnico pelo IFAM' },
+    { valor: 'Desde 2022', rotulo: 'Criando conteúdo' },
+  ],
 };
