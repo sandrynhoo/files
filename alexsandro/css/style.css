@@ -46,11 +46,41 @@ img { display: block; max-width: 100%; }
   font-family: var(--titulo); font-weight: 800; font-size: 20px; letter-spacing: -.02em; text-transform: uppercase;
   color: var(--texto);
 }
-.topo-link {
-  font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 999px;
+.menu-botao {
+  display: inline-flex; align-items: center; gap: 12px; cursor: pointer;
+  font: 600 13px 'Inter', sans-serif; color: var(--texto);
+  padding: 8px 10px 8px 16px; border-radius: 999px;
   background: rgba(47,107,255,.12); border: 1px solid var(--borda); transition: background .2s;
 }
-.topo-link:hover { background: rgba(47,107,255,.25); }
+.menu-botao:hover { background: rgba(47,107,255,.25); }
+.hamburguer { position: relative; width: 18px; height: 12px; }
+.hamburguer i {
+  position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor;
+  transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .2s, top .3s;
+}
+.hamburguer i:nth-child(1) { top: 0; }
+.hamburguer i:nth-child(2) { top: 5px; }
+.hamburguer i:nth-child(3) { top: 10px; }
+.menu-aberto .hamburguer i:nth-child(1) { top: 5px; transform: rotate(45deg); }
+.menu-aberto .hamburguer i:nth-child(2) { opacity: 0; }
+.menu-aberto .hamburguer i:nth-child(3) { top: 5px; transform: rotate(-45deg); }
+
+.menu {
+  position: absolute; right: 0; top: calc(100% + 10px); min-width: 240px;
+  padding: 8px; border-radius: 22px; display: grid; gap: 4px;
+  background: rgba(8, 16, 34, .92); border: 1px solid var(--borda); backdrop-filter: blur(16px);
+  box-shadow: 0 24px 60px -10px rgba(0,0,0,.6);
+  opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.98); transform-origin: top right;
+  transition: opacity .25s, transform .25s cubic-bezier(.2,.8,.2,1), visibility 0s .25s;
+}
+.menu-aberto .menu { opacity: 1; visibility: visible; transform: none; transition: opacity .25s, transform .25s cubic-bezier(.2,.8,.2,1); }
+.menu a {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px;
+  font-family: var(--titulo); font-weight: 700; font-size: 17px; letter-spacing: -.01em;
+  transition: background .2s, padding .2s;
+}
+.menu a span { font-size: 12px; color: var(--c2); font-weight: 600; }
+.menu a:hover { background: rgba(47,107,255,.16); padding-left: 20px; }
 
 main { overflow: hidden; }
 
@@ -183,8 +213,6 @@ a.rede:hover .rede-seta { color: var(--cor); transform: translate(3px, -3px); }
 .rede-off .rede-seta { display: none; }
 
 /* ---------- Sobre ---------- */
-.topo-nav { display: flex; gap: 8px; }
-.topo-link-leve { background: transparent; border-color: transparent; }
 .sobre {
   max-width: 1120px; margin: 0 auto 40px; padding: 70px 20px 60px;
   display: grid; grid-template-columns: minmax(260px, 1fr) 1.6fr; gap: 56px; align-items: start;
@@ -225,7 +253,6 @@ a.rede:hover .rede-seta { color: var(--cor); transform: translate(3px, -3px); }
   .midias { padding-top: 30px; }
   .canal h3 { font-size: 34px; }
   .canal-fantasma { font-size: 88px; }
-  .topo-link-leve { padding-left: 10px; padding-right: 10px; }
   .sobre-texto p { font-size: 16px; }
   .sobre-texto p:first-child { font-size: 18px; }
 }

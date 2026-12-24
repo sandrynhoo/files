@@ -21,9 +21,13 @@
 
   <header class="topo">
     <a class="marca" href="#" id="marca"></a>
-    <nav class="topo-nav">
-      <a class="topo-link topo-link-leve" href="#sobre">Sobre</a>
-      <a class="topo-link" href="#midias">Mídias Sociais</a>
+    <button class="menu-botao" id="menuBotao" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="menu-texto">Menu</span>
+      <span class="hamburguer" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+    <nav class="menu" id="menu" aria-label="Menu principal">
+      <a href="#midias"><span>01</span>Mídias Sociais</a>
+      <a href="#sobre"><span>02</span>Sobre</a>
     </nav>
   </header>
 

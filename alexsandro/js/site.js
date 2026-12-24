@@ -78,7 +78,7 @@
       `<div class="destaque"><strong>${esc(d.valor)}</strong><span>${esc(d.rotulo)}</span></div>`).join('');
   } else {
     $('sobre').remove();
-    document.querySelector('a[href="#sobre"]')?.remove();
+    document.querySelector('.menu a[href="#sobre"]')?.remove();
   }
 
   // Cartões aparecem ao rolar
@@ -97,4 +97,15 @@
     c.style.setProperty('--mx', `${e.clientX - r.left}px`);
     c.style.setProperty('--my', `${e.clientY - r.top}px`);
   }));
+
+  // Menu hambúrguer
+  const botao = $('menuBotao'), menu = $('menu');
+  const abrir = (sim) => {
+    botao.setAttribute('aria-expanded', String(sim));
+    document.body.classList.toggle('menu-aberto', sim);
+  };
+  botao.addEventListener('click', (e) => { e.stopPropagation(); abrir(botao.getAttribute('aria-expanded') !== 'true'); });
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) abrir(false); });
+  document.addEventListener('click', (e) => { if (!menu.contains(e.target)) abrir(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { abrir(false); botao.focus(); } });
 })();
