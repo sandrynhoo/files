@@ -21,7 +21,7 @@ window.SITE = {
     {
       nome: 'IRL',
       cor: '#4d8dff',
-      instagram: '@alexsandrofilho.irl', tiktok: '@alexsandrofilho.irl', youtube: '',
+      instagram: '@alexsandrofilho.irl', tiktok: '@alexsandrofilho.irl', youtube: '@alexsandro-filho',
     },
     {
       nome: 'Tech',
